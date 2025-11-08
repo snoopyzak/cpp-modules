@@ -2,28 +2,28 @@
 
 ClapTrap::ClapTrap(): _name("default"), _HitPoints(10), _EnergyPoints(10), _AttackDamage(0)
 {
-	std::cout << "Default constructor called" << std::endl;
+	std::cout << "Base Class Default constructor called" << std::endl;
 }
 
 ClapTrap::ClapTrap(std::string name): _name(name), _HitPoints(10), _EnergyPoints(10), _AttackDamage(0)
 {
-	std::cout << "Parameterized constructor called for the name: " << _name << std::endl;
+	std::cout << "Base Class Parameterized constructor called for the name: " << _name << std::endl;
 }
 
 ClapTrap::~ClapTrap()
 {
-	std::cout << "Destructor called for ClapTrap: " << _name << std::endl;
+	std::cout << "Base Class Destructor called for ClapTrap: " << _name << std::endl;
 }
 
 ClapTrap::ClapTrap(const ClapTrap &other)
 {
-	std::cout << "Copy constructor called" << std::endl;
+	std::cout << "Base Class Copy constructor called" << std::endl;
 	*this = other;
 }
 
 ClapTrap &ClapTrap::operator=(const ClapTrap &other)
 {
-	std::cout << "Copy assignment operator called" << std::endl;
+	std::cout << "Base Class Copy assignment operator called" << std::endl;
 	if (this != &other)
 	{
 		this->_name = other._name;
