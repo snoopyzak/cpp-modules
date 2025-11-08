@@ -40,7 +40,8 @@ void	ClapTrap::attack(const std::string& target)
 	{
 		std::cout << "ClapTrap " << this->_name << " can't do action, it has no more energy!" << std::endl;
 		return;
-	} else if (this->_HitPoints <= 0)
+	}
+	else if (this->_HitPoints <= 0)
 	{
 		std::cout << "ClapTrap " << this->_name << " can't do action, it's dead! 💀" << std::endl;
 		return;
