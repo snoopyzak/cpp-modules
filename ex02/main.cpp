@@ -7,10 +7,14 @@ int	main(void)
 {
 	std::cout << "------Constructing------" << std::endl;
 	const AAnimal	*zer0[10];
+	// const AAnimal	*test; // to test abstract class instantiation
+	// test = new AAnimal(); // cant instantiate abstract class
+	// AAnimal test2; // cant instantiate abstract class
 	for (int i = 0; i < 10; i++)
 	{
 		if (i % 2)
 		{
+			// zer0[i] = new AAnimal(); // cant instantiate abstract class
 			zer0[i] = new Cat();
 			if (zer0[i] == NULL)
 			{
