@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <cstdlib>
 
-class AAnimal // MAKE IT ABSTRACT LATER SO NOBODY CAN INSTANTIATE IT
+class AAnimal
 {
 	protected:
 		std::string	type;
@@ -15,7 +15,7 @@ class AAnimal // MAKE IT ABSTRACT LATER SO NOBODY CAN INSTANTIATE IT
 		AAnimal &operator=(const AAnimal &other);
 		virtual ~AAnimal();
 		std::string	getType() const;
-		virtual void	makeSound() const;
+		virtual void	makeSound() const = 0;
 };
 
 #endif
