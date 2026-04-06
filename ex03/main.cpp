@@ -1,34 +1,27 @@
-#include "PresidentialPardonForm.hpp"
-#include "RobotomyRequestForm.hpp"
-#include "ShrubberyCreationForm.hpp"
-#include "Bureaucrat.hpp"
 
-int main()
-{
-    try
-    {
-        Bureaucrat bob("Bob", 1);
-        ShrubberyCreationForm shrubbery("home");
-        RobotomyRequestForm robotomy("Alice");
-        PresidentialPardonForm pardon("Charlie");
+#include <iostream>
+#include "Intern.hpp"
+#include "AForm.hpp"
 
-        std::cout << bob << std::endl;
-        std::cout << shrubbery << std::endl;
-        std::cout << robotomy << std::endl;
-        std::cout << pardon << std::endl;
+void	test_make_form(std::string const& formName, std::string const& target) {
+	std::cout << std::endl << "--- TEST: make form ---" << std::endl;
 
-        bob.signForm(shrubbery.getName(), shrubbery.isSigned(), shrubbery.getGradeToSign());
-        bob.signForm(robotomy.getName(), robotomy.isSigned(), robotomy.getGradeToSign());
-        bob.signForm(pardon.getName(), pardon.isSigned(), pardon.getGradeToSign());
+	Intern someRandomIntern;
+	AForm *form;
+	form = someRandomIntern.makeForm(formName, target);
+	if (form != NULL)
+		std::cout << *form;
+	else
+		std::cout << "Form is NULL" << std::endl;
+	delete form;
+}
 
-        shrubbery.execute(bob);
-        robotomy.execute(bob);
-        pardon.execute(bob);
-    }
-    catch (const std::exception &e)
-    {
-        std::cerr << "Error: " << e.what() << std::endl;
-    }
+int main() {
 
-    return 0;
+	test_make_form("robotomy request", "robot");
+	test_make_form("presidential pardon", "Trump");
+	test_make_form("shrubbery creation", "garden");
+	test_make_form("unknown form", "Bender");
+
+	return 0;
 }

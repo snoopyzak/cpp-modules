@@ -1,31 +1,60 @@
+
 #ifndef FORM_HPP
-#define FORM_HPP
+# define FORM_HPP
 
-#include "Bureaucrat.hpp"
-#include <iostream>
-#include <string>
+# include <iostream>
+# include "Bureaucrat.hpp"
 
-class Form
-{
-    private:
-        const std::string name;
-        const int gradeToSign;
-        const int gradeToExecute;
-        bool isSigned;
+class Bureaucrat;
 
-    public:
-        Form();
-        Form(const std::string &name, int gradeToSign, int gradeToExecute);
-        ~Form();
+class Form {
+	public:
+		Form(const Form &src);				// Copy constructor
+		~Form();							// Destructor
+		Form &operator=(const Form &rhs);	// Assignment operator
 
-        const std::string &getName() const;
-        int getGradeToSign() const;
-        int getGradeToExecute() const;
-        bool getIsSigned() const;
+		// Custom constructor
+		Form(std::string const& name, int gradeToSign, int gradeToExecute);
 
-        void beSigned(const Bureaucrat &bureaucrat);
+		// Getters and setters
+		std::string	getName() const;
+		bool 		getIsSigned() const;
+		int			getGradeToSign() const;
+		int			getGradeToExecute() const;
+
+		// Functions
+		void	beSigned(const Bureaucrat &bureaucrat);
+
+	private:
+		Form();	// Default constructor
+		std::string const	_name;
+		bool				_isSigned;
+		int const			_gradeToSign;
+		int const			_gradeToExecute;
+
+	// Exceptions
+	class GradeTooHighException: public std::exception {
+	public:
+		virtual const char *what() const throw() {
+			return "Grade is too high";
+		}
+	};
+
+	class GradeTooLowException: public std::exception {
+	public:
+		virtual const char *what() const throw() {
+			return "Grade is too low";
+		}
+	};
+
+	class FormAlreadySignedException: public std::exception {
+	public:
+		virtual const char *what() const throw() {
+			return "Form is already signed";
+		}
+	};
 };
 
-std::ostream &operator<<(std::ostream &os, const Form &form);
+std::ostream &operator<<(std::ostream &o, Form const &rhs);
 
 #endif

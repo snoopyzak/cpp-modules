@@ -1,19 +1,21 @@
-#ifndef SHRUBBERYCREATIONFORM_HPP
-#define SHRUBBERYCREATIONFORM_HPP
+
+#ifndef SHUBBERYCREATIONFORM_HPP
+# define SHUBBERYCREATIONFORM_HPP
 
 #include "AForm.hpp"
 
-class ShrubberyCreationForm : public AForm
-{
-    private:
-        const std::string target;
+class ShrubberyCreationForm: public AForm {
+	public:
+		ShrubberyCreationForm(const ShrubberyCreationForm &src);			// Copy constructor
+		virtual ~ShrubberyCreationForm();									// Destructor
+		ShrubberyCreationForm &operator=(const ShrubberyCreationForm &rhs);	// Assignment operator
 
-    public:
-        ShrubberyCreationForm();
-        ShrubberyCreationForm(const std::string &target);
-        ~ShrubberyCreationForm();
+		// Custom constructor
+		ShrubberyCreationForm(std::string const& target);
 
-        void execute(const Bureaucrat &bureaucrat) const;
+	private:
+		ShrubberyCreationForm();	// Default constructor
+		void	executeChild() const;
 };
 
 #endif

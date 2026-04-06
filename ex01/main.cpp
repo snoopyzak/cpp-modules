@@ -1,33 +1,90 @@
+
+#include <iostream>
+
+#include "Bureaucrat.hpp"
 #include "Form.hpp"
 
-int main()
+void	test_create_form_with_grades(int gradeToSign, int gradeToExecute) {
+	std::cout << std::endl << "--- TEST: create Form, grade to sign " << gradeToSign << ", grade to execute " << gradeToExecute << " ---" << std::endl;
+
+	try {
+		Form form("Contract", gradeToSign, gradeToExecute);
+		std::cout << form;
+	}
+	catch (std::exception &e) {
+		std::cout << e.what() << std::endl;
+	}
+}
+
+void	test_copy_form() {
+	std::cout << std::endl << "--- TEST: copy Form ---" << std::endl;
+
+	Form form("Contract", 1, 1);
+	std::cout << form;
+	Form formCopy(form);
+	std::cout << formCopy;
+}
+
+void	test_copy_with_affection() {
+	std::cout << std::endl << "--- TEST: copy Form with affection ---" << std::endl;
+
+	Form form("Contract", 1, 1);
+	std::cout << form;
+	Form formCopy("ContractCopy", 50, 50);
+	std::cout << formCopy;
+	formCopy = form;
+	std::cout << formCopy;
+}
+
+void	test_sign_form(int gradeToSign, int gradeToExecute, int gradeBureaucrat) {
+	std::cout << std::endl << "--- TEST: sign Form, grade to sign " << gradeToSign << ", grade to execute " << gradeToExecute << ", grade bureaucrat " << gradeBureaucrat << " ---" << std::endl;
+
+	try {
+		Form form("Contract", gradeToSign, gradeToExecute);
+		std::cout << form;
+		Bureaucrat bureaucrat("Bernard", gradeBureaucrat);
+		std::cout << bureaucrat;
+		bureaucrat.signForm(form);
+		std::cout << form;
+	}
+	catch (std::exception &e) {
+		std::cout << e.what() << std::endl;
+	}
+}
+
+void	test_sign_form_already_signed()
 {
-    try
-    {
-        Bureaucrat b1("Alice", 1);
-        Form f1("FormA", 1, 1);
-        std::cout << b1 << std::endl;
-        std::cout << f1 << std::endl;
-        f1.beSigned(b1);
-        std::cout << f1 << std::endl;
+	std::cout << std::endl << "--- TEST: sign Form already signed ---" << std::endl;
 
-        Bureaucrat b2("Bob", 150);
-        Form f2("FormB", 150, 150);
-        std::cout << b2 << std::endl;
-        std::cout << f2 << std::endl;
-        f2.beSigned(b2);
-        std::cout << f2 << std::endl;
+	try {
+		Form form("Contract", 1, 1);
+		std::cout << form;
+		Bureaucrat bureaucrat("Bernard", 1);
+		std::cout << bureaucrat;
+		bureaucrat.signForm(form);
+		std::cout << form;
+		bureaucrat.signForm(form);
+		std::cout << form;
+	}
+	catch (std::exception &e) {
+		std::cout << e.what() << std::endl;
+	}
+}
 
-        Bureaucrat b3("Charlie", 50);
-        Form f3("FormC", 30, 30);
-        std::cout << b3 << std::endl;
-        std::cout << f3 << std::endl;
-        f3.beSigned(b3); // This will throw an exception
-    }
-    catch (const std::exception &e)
-    {
-        std::cerr << "Exception: " << e.what() << std::endl;
-    }
+int main() {
+	test_create_form_with_grades(1, 1);
+	test_create_form_with_grades(150, 150);
+	test_create_form_with_grades(0, 1);
+	test_create_form_with_grades(1, 0);
+	test_create_form_with_grades(151, 1);
+	test_create_form_with_grades(1, 151);
 
-    return 0;
+	test_copy_form();
+	test_copy_with_affection();
+
+	test_sign_form(1, 1, 1);
+	test_sign_form(1, 1, 2);
+	test_sign_form_already_signed();
+
+	return 0;
 }
