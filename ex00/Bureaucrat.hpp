@@ -1,31 +1,48 @@
+
 #ifndef BUREAUCRAT_HPP
+# define BUREAUCRAT_HPP
 
-#define BUREAUCRAT_HPP
-
-#include <iostream>
-#include <stdexcept>
-#include <string>
+# include <iostream>
 
 class Bureaucrat
 {
-    private:
-        const std::string name;
-        int grade;
+	public:
+		Bureaucrat(const Bureaucrat &src);				// Copy constructor
+		~Bureaucrat();									// Destructor
+		Bureaucrat &operator=(const Bureaucrat &rhs);	// Assignment operator
 
-    public:
-        Bureaucrat();
-        Bureaucrat(const std::string &name, int grade);
-        ~Bureaucrat();
+		// Custom constructor
+		Bureaucrat(std::string const& name, int grade);
 
-        const std::string &getName() const;
-        int                getGrade() const;
+		// Getters and setters
+		std::string	getName() const;
+		int			getGrade() const;
 
-        void    incrementGrade();
-        void    decrementGrade();
-    private:
-        void    setGrade(int grade);
+		// Functions
+		void	incrementGrade();
+		void	decrementGrade();
+
+	private:
+		Bureaucrat();	// Default constructor // WHY??
+		std::string const	_name;
+		int					_grade;
+
+	// Exceptions
+	class GradeTooHighException: public std::exception {
+	public:
+		virtual const char *what() const throw() {
+			return "Grade is too high";
+		}
+	};
+
+	class GradeTooLowException: public std::exception {
+	public:
+		virtual const char *what() const throw() {
+			return "Grade is too low";
+		}
+	};
 };
 
-std::ostream &operator<<(std::ostream &os, const Bureaucrat &bureaucrat);
+std::ostream &operator<<(std::ostream &o, Bureaucrat const &rhs);
 
 #endif

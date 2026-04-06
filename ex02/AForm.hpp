@@ -1,31 +1,73 @@
+
 #ifndef AFORM_HPP
-#define AFORM_HPP
+# define AFORM_HPP
 
-#include "Bureaucrat.hpp"
-#include <iostream>
-#include <string>
+# include <iostream>
+# include "Bureaucrat.hpp"
 
-class AForm
-{
-    private:
-        const std::string name;
-        const int gradeToSign;
-        const int gradeToExecute;
-        bool isSigned;
+class Bureaucrat;
 
-    public:
-        AForm();
-        AForm(const std::string &name, int gradeToSign, int gradeToExecute);
-        virtual ~AForm();
+class AForm {
+	public:
+		AForm(const AForm &src);				// Copy constructor
+		virtual ~AForm();						// Destructor
+		AForm &operator=(const AForm &rhs);		// Assignment operator
 
-        const std::string &getName() const;
-        int getGradeToSign() const;
-        int getGradeToExecute() const;
-        bool getIsSigned() const;
+		// Custom constructor
+		AForm(std::string const& name, int gradeToSign, int gradeToExecute, std::string const& target);
 
-        virtual void beSigned(const Bureaucrat &bureaucrat) = 0;
+		// Getters and setters
+		std::string	getName() const;
+		bool 		getIsSigned() const;
+		int			getGradeToSign() const;
+		int			getGradeToExecute() const;
+		std::string	getTarget() const;
+
+		// Functions
+		void	beSigned(const Bureaucrat &bureaucrat);
+		void	execute(Bureaucrat const &executor) const;
+
+	private:
+		AForm();	// Default constructor
+		virtual void	executeChild() const = 0;
+
+		std::string const	_name;
+		bool				_isSigned;
+		int const			_gradeToSign;
+		int const			_gradeToExecute;
+		std::string const	_target;
+
+	// Exceptions
+	protected:
+		class GradeTooHighException: public std::exception {
+		public:
+			virtual const char *what() const throw() {
+				return "Grade is too high";
+			}
+		};
+
+		class GradeTooLowException: public std::exception {
+		public:
+			virtual const char *what() const throw() {
+				return "Grade is too low";
+			}
+		};
+
+		class FormAlreadySignedException: public std::exception {
+		public:
+			virtual const char *what() const throw() {
+				return "Form is already signed";
+			}
+		};
+
+		class FormNotSignedException: public std::exception {
+		public:
+			virtual const char *what() const throw() {
+				return "Form is not signed";
+			}
+		};
 };
 
-std::ostream &operator<<(std::ostream &os, const AForm &form);
+std::ostream &operator<<(std::ostream &o, AForm const &rhs);
 
 #endif

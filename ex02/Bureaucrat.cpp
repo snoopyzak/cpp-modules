@@ -1,60 +1,75 @@
+
 #include "Bureaucrat.hpp"
 
-Bureaucrat::Bureaucrat() : name("Default"), grade(150)
-{
-    std::cout << "Bureaucrat default constructor called" << std::endl;
+Bureaucrat::Bureaucrat(): _name("lama"), _grade(150) {
+	std::cout << "Bureaucrat default constructor called" << std::endl;
 }
 
-Bureaucrat::Bureaucrat(const std::string &name, int grade) : name(name)
-{
-    std::cout << "Bureaucrat parameterized constructor called" << std::endl;
-    setGrade(grade);
+Bureaucrat::Bureaucrat(const Bureaucrat &src): _name(src._name), _grade(src._grade) {
+	std::cout << "Bureaucrat copy constructor called" << std::endl;
 }
 
-Bureaucrat::~Bureaucrat()
-{
-    std::cout << "Bureaucrat destructor called" << std::endl;
+Bureaucrat::~Bureaucrat() {
+	std::cout << "Bureaucrat destructor called" << std::endl;
 }
 
-const std::string &Bureaucrat::getName() const
-{
-    return name;
+Bureaucrat &Bureaucrat::operator=(const Bureaucrat &rhs) {
+	std::cout << "Bureaucrat assignation operator called" << std::endl;
+	this->_grade = rhs._grade;
+	return *this;
 }
 
-int Bureaucrat::getGrade() const
-{
-    return grade;
+Bureaucrat::Bureaucrat(std::string const& name, int grade): _name(name), _grade(grade) {
+	std::cout << "Bureaucrat constructor called" << std::endl;
+	if (grade < 1)
+		throw Bureaucrat::GradeTooHighException();
+	else if (grade > 150)
+		throw Bureaucrat::GradeTooLowException();
 }
 
-void Bureaucrat::incrementGrade()
-{
-    setGrade(grade - 1);
+std::string	Bureaucrat::getName() const {
+	return this->_name;
 }
 
-void Bureaucrat::decrementGrade()
-{
-    setGrade(grade + 1);
+int	Bureaucrat::getGrade() const {
+	return this->_grade;
 }
 
-void Bureaucrat::setGrade(int grade)
-{
-    if (grade < 1)
-        throw std::out_of_range("Grade too high");
-    if (grade > 150)
-        throw std::out_of_range("Grade too low");
-    this->grade = grade;
+void	Bureaucrat::incrementGrade() {
+	std::cout << "incrementGrade" << std::endl;
+	if (this->_grade <= 1 || this->_grade > 150)
+		throw Bureaucrat::GradeTooHighException();
+	this->_grade--;
 }
 
-void Bureaucrat::signForm(const std::string &formName, bool isSigned, int gradeToSign) const
-{
-    if (isSigned)
-        std::cout << name << " signed " << formName << std::endl;
-    else
-        std::cout << name << " couldn't sign " << formName << " because their grade is too low (required: " << gradeToSign << ", current: " << grade << ")" << std::endl;
+void	Bureaucrat::decrementGrade() {
+	std::cout << "decrementGrade" << std::endl;
+	if (this->_grade < 1 || this->_grade >= 150)
+		throw Bureaucrat::GradeTooLowException();
+	this->_grade++;
 }
 
-std::ostream &operator<<(std::ostream &os, const Bureaucrat &bureaucrat)
-{
-    os << bureaucrat.getName() << ", bureaucrat grade " << bureaucrat.getGrade();
-    return os;
+void	Bureaucrat::signForm(AForm &form) const {
+	try {
+		form.beSigned(*this);
+		std::cout << this->_name << " signs " << form.getName() << std::endl;
+	}
+	catch (std::exception &e) {
+		std::cout << this->_name << " cannot sign " << form.getName() << " because " << e.what() << std::endl;
+	}
+}
+
+void	Bureaucrat::executeForm(AForm const &form) const {
+	try {
+		std::cout << this->_name << " executed " << form.getName() << std::endl;
+		form.execute(*this);
+	}
+	catch (std::exception &e) {
+		std::cout << this->_name << " couldn’t execute " << form.getName() << " because " << e.what() << std::endl;
+	}
+}
+
+std::ostream &operator<<(std::ostream &o, Bureaucrat const &rhs) {
+	o << rhs.getName() << ", bureaucrat grade " << rhs.getGrade() << std::endl;
+	return o;
 }
