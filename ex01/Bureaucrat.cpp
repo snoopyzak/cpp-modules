@@ -1,4 +1,3 @@
-
 #include "Bureaucrat.hpp"
 
 Bureaucrat::Bureaucrat(): _name("lama"), _grade(150) {

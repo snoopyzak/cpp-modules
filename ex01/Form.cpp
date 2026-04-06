@@ -1,5 +1,4 @@
-
-#include "Form.class.hpp"
+#include "Form.hpp"
 
 Form::Form(): _name("default"), _isSigned(false), _gradeToSign(1), _gradeToExecute(1) {
 	std::cout << "Form default constructor called" << std::endl;
