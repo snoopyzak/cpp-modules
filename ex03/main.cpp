@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include "Intern.hpp"
 #include "AForm.hpp"

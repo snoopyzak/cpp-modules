@@ -1,4 +1,3 @@
-
 #include "AForm.hpp"
 
 AForm::AForm(): _name("default"), _isSigned(false), _gradeToSign(1), _gradeToExecute(1), _target("default") {
