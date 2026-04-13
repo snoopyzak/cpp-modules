@@ -1,6 +1,5 @@
-
-#ifndef SERIALIZER_CLASS_HPP
-# define SERIALIZER_CLASS_HPP
+#ifndef SERIALIZER_HPP
+# define SERIALIZER_HPP
 
 # include <iostream>
 
@@ -19,9 +18,9 @@ class Serializer
 
 	private:
 		Serializer(); // Default constructor
-		~Serializer(); // Destructor
 		Serializer(Serializer const &src); // Copy constructor
 		Serializer	&operator=(Serializer const &src); // Copy assignment operator
+		~Serializer(); // Destructor
 };
 
 #endif

@@ -1,5 +1,5 @@
 
-#include "ScalarConverter.class.hpp"
+#include "ScalarConverter.hpp"
 
 ScalarConverter::ScalarConverter() {
 	std::cout << "Default ScalarConverter constructor called" << std::endl;
@@ -10,14 +10,14 @@ ScalarConverter::ScalarConverter(ScalarConverter const &src) {
 	*this = src;
 }
 
-ScalarConverter::~ScalarConverter() {
-	std::cout << "Destructor ScalarConverter called" << std::endl;
-}
-
 ScalarConverter	&ScalarConverter::operator=(ScalarConverter const &src) {
 	(void)src;
 	std::cout << "Copy ScalarConverter assignment operator called" << std::endl;
 	return *this;
+}
+
+ScalarConverter::~ScalarConverter() {
+	std::cout << "Destructor ScalarConverter called" << std::endl;
 }
 
 void	printChar(char c, bool isPossible = true) {

@@ -1,6 +1,5 @@
-
 #include <iostream>
-#include "Serializer.class.hpp"
+#include "Serializer.hpp"
 
 void	print_data_structure(Data *data) {
 	std::cout << std::endl << "Data structure:" << std::endl;

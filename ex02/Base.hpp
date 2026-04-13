@@ -1,6 +1,5 @@
-
-#ifndef BASE_CLASS_HPP
-# define BASE_CLASS_HPP
+#ifndef BASE_HPP
+# define BASE_HPP
 
 # include <iostream>
 

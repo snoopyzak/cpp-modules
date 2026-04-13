@@ -1,7 +1,6 @@
-
 #include <iostream>
 
-#include "ScalarConverter.class.hpp"
+#include "ScalarConverter.hpp"
 
 void	test_converter(std::string str) {
 	std::cout << "--- Input: " << str << " ---" << std::endl;
