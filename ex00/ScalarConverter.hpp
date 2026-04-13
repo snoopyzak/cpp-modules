@@ -1,5 +1,5 @@
-#ifndef SCALARCONVERTER_CLASS_HPP
-# define SCALARCONVERTER_CLASS_HPP
+#ifndef SCALARCONVERTER_HPP
+# define SCALARCONVERTER_HPP
 
 # include <iostream>
 # include <sstream>
@@ -13,8 +13,8 @@ class ScalarConverter
 	private:
 		ScalarConverter(); // Default constructor
 		ScalarConverter(ScalarConverter const &src); // Copy constructor
-		~ScalarConverter(); // Destructor
 		ScalarConverter	&operator=(ScalarConverter const &rhs); // Copy assignment operator
+		~ScalarConverter(); // Destructor
 };
 
 #endif

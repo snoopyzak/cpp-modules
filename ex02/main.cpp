@@ -1,13 +1,12 @@
-
 #include <iostream>
-#include "Base.class.hpp"
+#include "Base.hpp"
 
 class Wrong : public Base {};
 
 // Generates a random instance of class A, B or C.
 Base *generate() {
 	// Random number between 0 and 2.
-	std::srand(std::time(NULL));
+	std::srand(time(NULL));
 	int random = std::rand() % 3;
 
 	std::cout << "Random: " << random << std::endl;
