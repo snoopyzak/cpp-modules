@@ -119,8 +119,7 @@ void	toChar(const std::string& str) {
 }
 
 float	toFloat(std::string str) {
-	// Permet de manipuler des chaînes de caractères comme si elles étaient
-	// des flux d'entrée ou de sortie.
+	// allows for the manipulation of channels of characters as if they were fluxes of input or output
 	std::stringstream ss1;
 	std::stringstream ss2;
 	float f;
