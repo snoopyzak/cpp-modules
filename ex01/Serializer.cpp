@@ -1,7 +1,6 @@
-
 #include "Serializer.hpp"
 
-Serializer::Serializer(void) {
+Serializer::Serializer() {
 	std::cout << "Default serializer constructor called" << std::endl;
 }
 
@@ -16,7 +15,7 @@ Serializer	&Serializer::operator=(Serializer const &src) {
 	return *this;
 }
 
-Serializer::~Serializer(void) {
+Serializer::~Serializer() {
 	std::cout << "Destructor serializer called" << std::endl;
 }
 

@@ -1,5 +1,6 @@
 #include <iostream>
 #include "Base.hpp"
+#include <cstdlib>
 
 class Wrong : public Base {};
 
