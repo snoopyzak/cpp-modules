@@ -1,239 +1,152 @@
-
 #include "ScalarConverter.hpp"
+#include <iostream>
+#include <iomanip>
+#include <climits>
+#include <cstdlib>
+#include <string>
 
-ScalarConverter::ScalarConverter() {
-	std::cout << "Default ScalarConverter constructor called" << std::endl;
+// Helper: Check if input is a char literal like 'a'
+static bool isCharLiteral(const std::string& str) {
+    if (str.length() == 3 && str[0] == '\'' && str[2] == '\'') {
+        return true;
+    }
+    return false;
 }
 
-ScalarConverter::ScalarConverter(ScalarConverter const &src) {
-	std::cout << "Copy ScalarConverter constructor called" << std::endl;
-	*this = src;
+// Helper: Check if input is a special float/double literal
+static bool isSpecialLiteral(const std::string& str) {
+    if (str == "nan" || str == "+inf" || str == "-inf") {
+        return true;
+    }
+    if (str == "nanf" || str == "+inff" || str == "-inff") {
+        return true;
+    }
+    return false;
 }
 
-ScalarConverter	&ScalarConverter::operator=(ScalarConverter const &src) {
-	(void)src;
-	std::cout << "Copy ScalarConverter assignment operator called" << std::endl;
-	return *this;
+// Helper: Strip 'f' suffix if present, then parse to double
+static bool parseToDouble(const std::string& str, double& value) {
+    std::string num = str;
+    if (num.length() > 0 && num[num.length() - 1] == 'f') {
+        num = num.substr(0, num.length() - 1);
+    }
+
+    char* end = NULL;
+    value = std::strtod(num.c_str(), &end);
+    if (end == num.c_str() || *end != '\0') {
+        return false;
+    }
+    return true;
 }
 
-ScalarConverter::~ScalarConverter() {
-	std::cout << "Destructor ScalarConverter called" << std::endl;
+// Helper: Print all impossible
+static void printImpossible() {
+    std::cout << "char: impossible" << std::endl;
+    std::cout << "int: impossible" << std::endl;
+    std::cout << "float: impossible" << std::endl;
+    std::cout << "double: impossible" << std::endl;
 }
 
-void	printChar(char c, bool isPossible = true) {
-	if (!isPossible)
-		std::cout << "char: impossible" << std::endl;
-	else if (c < 32 || c > 126)
-		std::cout << "char: Non displayable" << std::endl;
-	else
-		std::cout << "char: '" << c << "'" << std::endl;
+// Helper: Print char conversion
+static void printChar(double value, bool isSpecial) {
+    if (isSpecial == true) {
+        std::cout << "char: impossible" << std::endl;
+        return;
+    }
+    if (value < 0 || value > 127) {
+        std::cout << "char: impossible" << std::endl;
+    }
+    else if (value < 32 || value == 127) {
+        std::cout << "char: Non displayable" << std::endl;
+    }
+    else {
+        std::cout << "char: '" << static_cast<char>(value) << "'" << std::endl;
+    }
 }
 
-void	printInt(int i, bool isPossible = true) {
-	if (!isPossible)
-		std::cout << "int: impossible" << std::endl;
-	else
-		std::cout << "int: " << i << std::endl;
+// Helper: Print int conversion
+static void printInt(double value, bool isSpecial) {
+    if (isSpecial == true) {
+        std::cout << "int: impossible" << std::endl;
+    }
+    else if (value < static_cast<double>(INT_MIN) || value > static_cast<double>(INT_MAX)) {
+        std::cout << "int: impossible" << std::endl;
+    }
+    else {
+        std::cout << "int: " << static_cast<int>(value) << std::endl;
+    }
 }
 
-void	printFloat(float f, bool isPossible = true) {
-	if (!isPossible)
-		std::cout << "float: impossible" << std::endl;
-	else
-		std::cout << "float: " << std::setprecision(1) << std::fixed << f << "f" << std::endl;
+// Helper: Print float conversion
+static void printFloat(double value, bool isSpecial) {
+    std::cout << "float: ";
+    if (isSpecial == true) {
+        if (value != value) {
+            std::cout << "nanf";
+        }
+        else if (value < 0) {
+            std::cout << "-inff";
+        }
+        else {
+            std::cout << "+inff";
+        }
+    }
+    else {
+        std::cout << std::fixed << std::setprecision(1) << static_cast<float>(value) << "f";
+    }
+    std::cout << std::endl;
 }
 
-void	printDouble(double d, bool isPossible = true) {
-	if (!isPossible)
-		std::cout << "double: impossible" << std::endl;
-	else
-		std::cout << "double: " << std::setprecision(1) << std::fixed << d << std::endl;
+// Helper: Print double conversion
+static void printDouble(double value, bool isSpecial) {
+    std::cout << "double: ";
+    if (isSpecial == true) {
+        if (value != value) {
+            std::cout << "nan";
+        }
+        else if (value < 0) {
+            std::cout << "-inf";
+        }
+        else {
+            std::cout << "+inf";
+        }
+    }
+    else {
+        std::cout << std::fixed << std::setprecision(1) << value;
+    }
+    std::cout << std::endl;
 }
 
-bool	isPseudoLiteral(const std::string& str) {
-	std::string pseudoLiterals[6] = {
-			"-inff",
-			"+inff",
-			"nanf",
-			"-inf",
-			"+inf",
-			"nan"
-	};
+// Main orchestrator
+void	ScalarConverter::convert(const std::string& literal) {
+    if (literal.empty()) {
+        printImpossible();
+        return;
+    }
 
-	for (int i = 0; i < 6; i++) {
-		if (str == pseudoLiterals[i])
-			return true;
-	}
-	return false;
-}
+    double value = 0.0;
+    bool isSpecial = false;
+    bool parseSuccess = false;
 
-bool	isValid(const std::string& str) {
-	int nbDots = 0;
-	int nbF = 0;
-	int nbSigns = 0;
+    if (isCharLiteral(literal) == true) {
+        value = static_cast<double>(literal[1]);
+        parseSuccess = true;
+    }
+    else if (isSpecialLiteral(literal) == true) {
+        isSpecial = true;
+        parseSuccess = parseToDouble(literal, value);
+    }
+    else {
+        parseSuccess = parseToDouble(literal, value);
+    }
 
-	// 1. Check if the string is empty
-	if (str.empty())
-		return false;
-
-	// 2. Check if the string is a single character
-	if (str.length() == 1)
-		return true;
-
-	// 3. Check if the string is a pseudo-literal
-	if (isPseudoLiteral(str))
-		return true;
-
-	for (size_t i = 0; i < str.length(); i++) {
-		// 3. Check if the string contains only digits, a dot, a 'f' or a sign
-		if (!isdigit(str[i]) && str[i] != '.' && str[i] != 'f' && str[i] != '-' && str[i] != '+')
-			return false;
-
-		// Count the number of dots in the string
-		if (str[i] == '.')
-			nbDots++;
-
-		// Count the number of 'f' in the string
-		if (str[i] == 'f')
-			nbF++;
-
-		// Count the number of signs in the string
-		if (str[i] == '-' || str[i] == '+')
-			nbSigns++;
-
-		// 4. Check if the string contains more than one dot, more than one 'f' or more than one sign
-		if (nbDots > 1 || nbF > 1 || nbSigns > 1)
-			return false;
-	}
-	return true;
-}
-
-void	toChar(const std::string& str) {
-	char c;
-
-	c = str[0];
-	printChar(c);
-	printInt(static_cast<int>(c));
-	printFloat(static_cast<float>(c));
-	printDouble(static_cast<double>(c));
-}
-
-float	toFloat(std::string str) {
-	// allows for the manipulation of channels of characters as if they were fluxes of input or output
-	std::stringstream ss1;
-	std::stringstream ss2;
-	float f;
-	int	i;
-
-	// Remove the 'f' at the end of the string with pop_back()
-	str.pop_back();
-
-	// Put the string into the stream
-	ss1 << str;
-	ss2 << str;
-
-	// Extract the float and the int from the stream
-	ss1 >> i;
-	ss2 >> f;
-
-	printChar(static_cast<char>(f));
-	if (ss1.fail())
-		printInt(0, false);
-	else
-		printInt(static_cast<int>(f));
-	if (ss2.fail())
-		printFloat(0, false);
-	else
-		printFloat(f);
-	printDouble(static_cast<double>(f));
-
-	// Clear the stream
-	ss1.clear();
-	ss2.clear();
-
-	return f;
-}
-
-void	toDouble(const std::string& str) {
-	std::stringstream ss1;
-	std::stringstream ss2;
-	double d;
-	int i;
-
-	ss1 << str;
-	ss2 << str;
-
-	ss1 >> i;
-	ss2 >> d;
-	printChar(static_cast<char>(d));
-	if (ss1.fail())
-		printInt(0, false);
-	else
-		printInt(static_cast<int>(d));
-	printFloat(static_cast<float>(d));
-	if (ss2.fail())
-		printDouble(0, false);
-	else
-		printDouble(d);
-	ss1.clear();
-	ss2.clear();
-}
-
-void	toInt(const std::string& str) {
-	std::stringstream ss;
-	int i;
-
-	ss << str;
-	ss >> i;
-	printChar(static_cast<char>(i));
-	if (ss.fail())
-		printInt(0, false);
-	else
-		printInt(i);
-	printFloat(static_cast<float>(i));
-	printDouble(static_cast<double>(i));
-	ss.clear();
-}
-
-void	toPseudoLiteral(const std::string& str) {
-	printChar('c', false);
-	printInt(0, false);
-	if (str == "-inff" || str == "+inff" || str == "nanf") {
-		std::cout << "float: " << str << std::endl;
-		std::cout << "double: " << str.substr(0, str.length() - 1) << std::endl;
-	} else {
-		std::cout << "float: " << str << "f" << std::endl;
-		std::cout << "double: " << str << std::endl;
-	}
-}
-
-void	ScalarConverter::convert(const std::string& str) {
-
-	// 1. Check if the string is valid
-	if (!isValid(str)) {
-		printChar('c', false);
-		printInt(0, false);
-		printFloat(0, false);
-		printDouble(0, false);
-		return;
-	}
-
-	// 2. Check pseudo-literals
-	if (isPseudoLiteral(str)) {
-		toPseudoLiteral(str);
-		return;
-	}
-
-	// 3. Check if the string is a char
-	if (str.length() == 1 && !isdigit(str[0]))
-		toChar(str);
-	// 4. Check if the string is a float or -inff, +inff or nanf
-	else if (str.back() == 'f')
-		toFloat(str);
-	// 5. Check if the string is a double
-	else if (str.find('.') != std::string::npos)
-		toDouble(str);
-	// 6. Check if the string is an int
-	else
-		toInt(str);
+    if (parseSuccess == false) {
+        printImpossible();
+    }
+    else {
+        printChar(value, isSpecial);
+        printInt(value, isSpecial);
+        printFloat(value, isSpecial);
+        printDouble(value, isSpecial);
+    }
 }

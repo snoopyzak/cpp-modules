@@ -1,20 +1,15 @@
 #ifndef SCALARCONVERTER_HPP
 # define SCALARCONVERTER_HPP
 
-# include <iostream>
-# include <sstream>
-# include <iomanip>
+#include <iostream>
+#include <climits>
+#include <iomanip>
+#include <cstdlib>  // for strtof strtod
+#include <cmath>    // for isnan isinf
 
-class ScalarConverter
-{
-	public:
-		static void convert(const std::string& str);
-
-	private:
-		ScalarConverter(); // Default constructor
-		ScalarConverter(ScalarConverter const &src); // Copy constructor
-		ScalarConverter	&operator=(ScalarConverter const &rhs); // Copy assignment operator
-		~ScalarConverter(); // Destructor
+class ScalarConverter {
+    public:
+        static void convert(const std::string& literal);
 };
 
 #endif
