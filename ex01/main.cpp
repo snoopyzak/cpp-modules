@@ -1,6 +1,4 @@
-
 #include <iostream>
-
 #include "iter.hpp"
 
 void	test_add_3_int() {
