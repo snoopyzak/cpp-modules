@@ -31,10 +31,30 @@ void	test_add_3_char() {
 	std::cout << std::endl;
 }
 
+// read only const elements printer
+template <typename T>
+void	print_temp(const T &n)
+{
+	std::cout << "[" << n << "]   ";
+}
+
+
+void	test_const_elements() {
+	std::cout << "--- Add into const elements -> ERROR (read only) ---" << std::endl;
+	const int locked1[] = {7, 8, 9};
+    // iter(locked1, 3, add_3<int>);
+    iter(locked1, 3, print_temp<int>);
+	const char locked2[] = {'a', 'b', 'c'};
+    // iter(locked2, 3, add_3<char>);
+    iter(locked2, 3, print_temp<char>);
+	std::cout << std::endl;
+}
+
 int main() {
 	test_add_3_int();
 	test_add_3_float();
 	test_add_3_char();
+	test_const_elements();
 
 	return 0;
 }
