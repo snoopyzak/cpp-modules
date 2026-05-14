@@ -1,7 +1,7 @@
 #ifndef ARRAY_HPP
 #define ARRAY_HPP
 
-#include <iostream>         // std::cout
+#include <iostream>
 #include <stdexcept>        // std::out_of_range
 
 template <typename T>
