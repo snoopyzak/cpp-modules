@@ -15,3 +15,28 @@ int main()
 
     return 0;
 }
+
+/*
+
+    #include <algorithm>  // std::generate
+    #include <cstdlib>    // rand
+
+    struct Increment {
+        int i;
+        Increment() : i(0) {}
+        int operator()() { return i++; }
+    };
+    
+    int main()
+    {
+        Span sp = Span(10000);
+
+        std::vector<int> nums(10000);
+        std::generate(nums.begin(), nums.end(), Increment());
+        sp.add(nums.begin(), nums.end());
+
+        std::cout << sp.shortestSpan() << std::endl;
+        std::cout << sp.longestSpan() << std::endl;
+    }
+
+*/
