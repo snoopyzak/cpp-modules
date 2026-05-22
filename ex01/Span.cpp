@@ -38,21 +38,18 @@ void Span::add(std::vector<int>::iterator begin, std::vector<int>::iterator end)
 }
 
 int Span::shortestSpan() {
-    if (this->_size < 2) {
-        throw std::exception();
+    if (this->_array.size() < 2) {
+        throw std::runtime_error("Not enough elements to compute span");
     }
 
-    int minDistance = abs(this->_array[0] - this->_array[1]);
-    int minSpan = minDistance;
+    std::vector<int> sorted = this->_array;  // work on a copy
+    std::sort(sorted.begin(), sorted.end());
 
-    for (size_t i = 1; i < this->_size - 1; i++) {
-        minDistance = abs(this->_array[i] - this->_array[i + 1]);
-        
-        if (minSpan > minDistance) {
-            minSpan = minDistance;
-        }
+    int minSpan = std::numeric_limits<int>::max();
+    for (size_t i = 1; i < sorted.size(); ++i) {
+        int diff = sorted[i] - sorted[i - 1];
+        if (diff < minSpan) minSpan = diff;
     }
-
     return minSpan;
 }
 
@@ -60,17 +57,6 @@ int Span::longestSpan() {
     if (this->_size < 2) {
         throw std::exception();
     }
-
-    // int maxDistance = abs(this->_array[0] - this->_array[1]);
-    // int maxSpan = maxDistance;
-
-    // for (size_t i = 1; i < this->_size - 1; i++) {
-    //     maxDistance = abs(this->_array[i] - this->_array[i + 1]);
-        
-    //     if (maxSpan < maxDistance) {
-    //         maxSpan = maxDistance;
-    //     }
-    // }
 
     int maxSpan = *std::max_element(this->_array.begin(), this->_array.end()) - *std::min_element(this->_array.begin(), this->_array.end());
 
@@ -80,7 +66,7 @@ int Span::longestSpan() {
 void Span::print() {
     for (size_t i = 0; i < this->_array.size(); i++) {
         std::cout << this->_array.at(i);
-        if (i < this->_size - 1) {
+        if (i < this->_array.size() - 1) {
             std::cout << " ";
         }
     }

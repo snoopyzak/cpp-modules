@@ -21,11 +21,11 @@ template <typename T>
 class MutantStack : public std::stack<T> {
     public:
         typedef typename std::stack<T>::container_type::iterator iterator;
-        typedef typename std::stack<T>::container_type::const_iterator citerator;
+        typedef typename std::stack<T>::container_type::const_iterator const_iterator;
 
         MutantStack() : std::stack<T>() {}
         MutantStack( const MutantStack& other ) : std::stack<T>(other) {}
-        virtual ~MutantStack() {}
+        ~MutantStack() {}
 
         MutantStack& operator= ( const MutantStack& copy ) {
             if (this != &copy) {
@@ -42,11 +42,11 @@ class MutantStack : public std::stack<T> {
             return this->c.end();
         }
 
-        citerator begin() const {
+        const_iterator begin() const {
             return this->c.begin();
         }
         
-        citerator end() const {
+        const_iterator end() const {
             return this->c.end();
         }
 };
