@@ -4,9 +4,7 @@ Span::Span() : _size(0) {}
 Span::Span(unsigned int n) : _size(n) {}
 Span::~Span() {}
 
-Span::Span(const Span& other) : _size(other._size), _array(other._array) {
-    // *this = other;
-}
+Span::Span(const Span& other) : _size(other._size), _array(other._array) {}
 
 Span& Span::operator= (const Span& copy) {
     if (this != &copy) {

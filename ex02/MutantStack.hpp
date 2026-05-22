@@ -4,19 +4,6 @@
 #include <iostream>
 #include <stack>
 
-/* Example of the stack implementation */
-// template <typename T, typename Container = std::deque<T> >
-// class stack {
-// protected:
-//     Container c;  // Internal container (by default, std::deque<T>)
-// public:
-//     void push(const T& val) { c.push_back(val); }
-//     void pop() { c.pop_back(); }
-//     T& top() { return c.back(); }
-//     bool empty() const { return c.empty(); }
-//     size_t size() const { return c.size(); }
-// };
-
 template <typename T>
 class MutantStack : public std::stack<T> {
     public:
