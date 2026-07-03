@@ -1,58 +1,59 @@
-// #include <iostream>
-// #include <vector>
-// #include <list>
+#include <iostream>
+#include <vector>
+#include <list>
+#include <deque>
 
 /* Example of the stack implementation */
-// template <typename T, typename Container = std::deque<T> >
-// class stack {
-// protected:
-//     Container c;  // Internal container (by default, std::deque<T>)
-// public:
-//     void push(const T& val) { c.push_back(val); }
-//     void pop() { c.pop_back(); }
-//     T& top() { return c.back(); }
-//     bool empty() const { return c.empty(); }
-//     size_t size() const { return c.size(); }
-// };
+template <typename T, typename Container = std::deque<T> >
+class stack {
+protected:
+    Container c;  // Internal container (by default, std::deque<T>)
+public:
+    void push(const T& val) { c.push_back(val); }
+    void pop() { c.pop_back(); }
+    T& top() { return c.back(); }
+    bool empty() const { return c.empty(); }
+    size_t size() const { return c.size(); }
+};
 // done.
 
-// template <typename T, typename Container = std::vector<T> >
-// class MyStack {
-// public:
-//     typedef Container container_type;  // Define container_type
+template <typename T, typename Container = std::vector<T> >
+class MyStack {
+public:
+    typedef Container container_type;  // Define container_type
 
-// private:
-//     Container c;  // Internal container
+private:
+    Container c;  // Internal container
 
-// public:
-//     void push(const T& value) { c.push_back(value); }
-//     void pop() { c.pop_back(); }
-//     T& top() { return c.back(); }
-//     bool empty() const { return c.empty(); }
-//     size_t size() const { return c.size(); }
+public:
+    void push(const T& value) { c.push_back(value); }
+    void pop() { c.pop_back(); }
+    T& top() { return c.back(); }
+    bool empty() const { return c.empty(); }
+    size_t size() const { return c.size(); }
 
-//     // Access to iterator types from container_type
-//     typedef typename container_type::iterator iterator;
-//     typedef typename container_type::const_iterator const_iterator;
+    // Access to iterator types from container_type
+    typedef typename container_type::iterator iterator;
+    typedef typename container_type::const_iterator const_iterator;
 
-//     iterator begin() { return c.begin(); }
-//     iterator end() { return c.end(); }
-//     const_iterator begin() const { return c.begin(); }
-//     const_iterator end() const { return c.end(); }
-// };
+    iterator begin() { return c.begin(); }
+    iterator end() { return c.end(); }
+    const_iterator begin() const { return c.begin(); }
+    const_iterator end() const { return c.end(); }
+};
 
-// int main() {
-//     MyStack<int> s;  // Uses default container (std::vector<int>)
+int main() {
+    MyStack<int> s;  // Uses default container (std::vector<int>)
     
-//     s.push(10);
-//     s.push(20);
-//     s.push(30);
+    s.push(10);
+    s.push(20);
+    s.push(30);
 
-//     std::cout << "Stack contents: ";
-//     for (MyStack<int>::iterator it = s.begin(); it != s.end(); ++it) {
-//         std::cout << *it << " ";
-//     }
-//     std::cout << std::endl;
+    std::cout << "Stack contents: ";
+    for (MyStack<int>::iterator it = s.begin(); it != s.end(); ++it) {
+        std::cout << *it << " ";
+    }
+    std::cout << std::endl;
 
-//     return 0;
-// }
+    return 0;
+}
