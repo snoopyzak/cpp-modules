@@ -1,13 +1,21 @@
+#ifndef BITCOIN_EXCHANGE_HPP
+#define BITCOIN_EXCHANGE_HPP
+
+
 #include <iostream>
+#include <fstream>
+#include <exception>
+#include <iomanip>
+#include <map>
+#include <cstdlib>
+#include <cmath>
 
 class BitcoinExchange
 {
-private:
-    int _index;
-public:
-    BitcoinExchange();
-    BitcoinExchange(int _index);
-    BitcoinExchange(const BitcoinExchange &src);
-    BitcoinExchange &operator =(const BitcoinExchange &src);
-    ~BitcoinExchange();
+    public:
+        BitcoinExchange();
+        ~BitcoinExchange();
+
 };
+
+#endif
