@@ -40,15 +40,14 @@ int Span::shortestSpan() {
         throw std::runtime_error("Not enough elements to compute span");
     }
 
-    std::vector<int> sorted = this->_array;  // work on a copy
-    std::sort(sorted.begin(), sorted.end());
-
-    int minSpan = std::numeric_limits<int>::max();
-    for (size_t i = 1; i < sorted.size(); ++i) {
-        int diff = sorted[i] - sorted[i - 1];
-        if (diff < minSpan) minSpan = diff;
+    std::vector<int> s = _array;
+    std::sort(s.begin(), s.end());
+    
+    int min_span = s[1] - s[0];
+    for (size_t i = 2; i < s.size(); ++i) {
+        min_span = std::min(min_span, s[i] - s[i - 1]);
     }
-    return minSpan;
+    return min_span;
 }
 
 int Span::longestSpan() {
@@ -56,9 +55,10 @@ int Span::longestSpan() {
         throw std::exception();
     }
 
-    int maxSpan = *std::max_element(this->_array.begin(), this->_array.end()) - *std::min_element(this->_array.begin(), this->_array.end());
-
-    return maxSpan;
+    std::vector<int> s = _array;
+    std::sort(s.begin(), s.end());
+    
+    return s.back() - s.front();
 }
 
 void Span::print() {
