@@ -80,58 +80,139 @@
 //     std::cout << st.top() << std::endl;
 // }
 
+// #include "RPN.hpp"
+
+// void    _reverse_polish_notation(std::string input) {
+//     std::stack<int> st;
+//     size_t i = 0;
+//     size_t len = input.length();
+
+//     while (i < len) {
+//         // skip spaces
+//         if (input[i] == ' ') {
+//             i++;
+//             continue;
+//         }
+//         char c = input[i];
+//         i++;
+//         // check if the token is an operator
+//         if (c == '+' || c == '-' || c == '*' || c == '/') {
+//             if (st.size() < 2) {
+//                 std::cout << "Error" << std::endl;
+//                 return;
+//             }
+            
+//             int a = st.top(); st.pop();
+//             int b = st.top(); st.pop();
+
+//             if (c == '+') st.push(b + a);
+//             else if (c == '-') st.push(b - a);
+//             else if (c == '*') st.push(b * a);
+//             else if (c == '/') {
+//                 if (a == 0) {
+//                     std::cout << "Error" << std::endl;
+//                     return;
+//                 }
+//                 st.push(b / a);
+//             }
+//         } 
+//         // if it's a single digit, convert and push
+//         else if (c >= '0' && c <= '9') {
+//             st.push(c - '0');
+//         } 
+//         // any other character (like '(', ')', or letters) is invalid
+//         else {
+//             std::cout << "Error" << std::endl;
+//             return;
+//         }
+//     }
+
+//     // valid RPN expression must leave exactly 1 element on the stack
+//     if (st.size() != 1) {
+//         std::cout << "Error" << std::endl;
+//         return;
+//     }
+
+//     std::cout << st.top() << std::endl;
+// }
+
 #include "RPN.hpp"
 
-void    _reverse_polish_notation(std::string input) {
+// Helper functions for each operation
+// They return false if the operation cannot be performed (e.g., not enough elements or division by zero)
+bool apply_add(std::stack<int>& st) {
+    if (st.size() < 2) return false;
+    int a = st.top(); st.pop();
+    int b = st.top(); st.pop();
+    st.push(b + a);
+    return true;
+}
+
+bool apply_sub(std::stack<int>& st) {
+    if (st.size() < 2) return false;
+    int a = st.top(); st.pop();
+    int b = st.top(); st.pop();
+    st.push(b - a);
+    return true;
+}
+
+bool apply_mul(std::stack<int>& st) {
+    if (st.size() < 2) return false;
+    int a = st.top(); st.pop();
+    int b = st.top(); st.pop();
+    st.push(b * a);
+    return true;
+}
+
+bool apply_div(std::stack<int>& st) {
+    if (st.size() < 2) return false;
+    int a = st.top(); st.pop();
+    int b = st.top(); st.pop();
+    if (a == 0) return false; // Prevent division by zero
+    st.push(b / a);
+    return true;
+}
+
+// Main orchestrator function
+void _reverse_polish_notation(const std::string& input) {
     std::stack<int> st;
-    size_t i = 0;
-    size_t len = input.length();
 
-    while (i < len) {
-        // skip spaces
-        if (input[i] == ' ') {
-            i++;
-            continue;
+    // Range-based for loop is cleaner than manual index tracking
+    for (char c : input) {
+        if (c == ' ') {
+            continue; // Skip spaces
         }
-        char c = input[i];
-        i++;
-        // check if the token is an operator
-        if (c == '+' || c == '-' || c == '*' || c == '/') {
-            if (st.size() < 2) {
-                std::cout << "Error" << std::endl;
-                return;
-            }
-            
-            int a = st.top(); st.pop();
-            int b = st.top(); st.pop();
 
-            if (c == '+') st.push(b + a);
-            else if (c == '-') st.push(b - a);
-            else if (c == '*') st.push(b * a);
-            else if (c == '/') {
-                if (a == 0) {
-                    std::cout << "Error" << std::endl;
+        switch (c) {
+            case '+':
+                if (!apply_add(st)) { std::cout << "Error\n"; return; }
+                break;
+            case '-':
+                if (!apply_sub(st)) { std::cout << "Error\n"; return; }
+                break;
+            case '*':
+                if (!apply_mul(st)) { std::cout << "Error\n"; return; }
+                break;
+            case '/':
+                if (!apply_div(st)) { std::cout << "Error\n"; return; }
+                break;
+            default:
+                // If it's a single digit, convert and push
+                if (c >= '0' && c <= '9') {
+                    st.push(c - '0');
+                } else {
+                    // Any other character is invalid
+                    std::cout << "Error\n";
                     return;
                 }
-                st.push(b / a);
-            }
-        } 
-        // if it's a single digit, convert and push
-        else if (c >= '0' && c <= '9') {
-            st.push(c - '0');
-        } 
-        // any other character (like '(', ')', or letters) is invalid
-        else {
-            std::cout << "Error" << std::endl;
-            return;
+                break;
         }
     }
 
-    // valid RPN expression must leave exactly 1 element on the stack
+    // A valid RPN expression must leave exactly 1 element on the stack
     if (st.size() != 1) {
-        std::cout << "Error" << std::endl;
-        return;
+        std::cout << "Error\n";
+    } else {
+        std::cout << st.top() << "\n";
     }
-
-    std::cout << st.top() << std::endl;
 }
