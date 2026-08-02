@@ -140,7 +140,7 @@
 
 // Helper functions for each operation
 // They return false if the operation cannot be performed (e.g., not enough elements or division by zero)
-bool apply_add(std::stack<int>& st) {
+static bool apply_add(std::stack<int>& st) {
     if (st.size() < 2) return false;
     int a = st.top(); st.pop();
     int b = st.top(); st.pop();
@@ -148,7 +148,7 @@ bool apply_add(std::stack<int>& st) {
     return true;
 }
 
-bool apply_sub(std::stack<int>& st) {
+static bool apply_sub(std::stack<int>& st) {
     if (st.size() < 2) return false;
     int a = st.top(); st.pop();
     int b = st.top(); st.pop();
@@ -156,7 +156,7 @@ bool apply_sub(std::stack<int>& st) {
     return true;
 }
 
-bool apply_mul(std::stack<int>& st) {
+static bool apply_mul(std::stack<int>& st) {
     if (st.size() < 2) return false;
     int a = st.top(); st.pop();
     int b = st.top(); st.pop();
@@ -164,11 +164,12 @@ bool apply_mul(std::stack<int>& st) {
     return true;
 }
 
-bool apply_div(std::stack<int>& st) {
+static bool apply_div(std::stack<int>& st) {
     if (st.size() < 2) return false;
     int a = st.top(); st.pop();
     int b = st.top(); st.pop();
-    if (a == 0) return false; // Prevent division by zero
+    if (a == 0)
+        return false; // Prevent division by zero
     st.push(b / a);
     return true;
 }
@@ -177,8 +178,9 @@ bool apply_div(std::stack<int>& st) {
 void _reverse_polish_notation(const std::string& input) {
     std::stack<int> st;
 
-    // Range-based for loop is cleaner than manual index tracking
-    for (char c : input) {
+    for (size_t i = 0; i < input.size(); i++)
+    {
+        char c = input[i];
         if (c == ' ') {
             continue; // Skip spaces
         }
