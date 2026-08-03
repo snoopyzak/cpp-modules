@@ -4,6 +4,11 @@
 #include <algorithm>
 #include <stdexcept>
 #include <deque>
+#include <sstream>
+#include <cctype>
+#include <cstdlib>
+#include <ctime>
+#include <iomanip>
 
 // ===================== Utility Functions ===================== //
 
@@ -18,8 +23,8 @@ namespace utils {
 
     bool isNumber(const std::string& str) {
         if (str.empty()) return false;
-        for (char c : str) {
-            if (!std::isdigit(static_cast<unsigned char>(c))) return false;
+        for (size_t i = 0; i < str.length(); ++i) {
+            if (!std::isdigit(static_cast<unsigned char>(str[i]))) return false;
         }
         return true;
     }
@@ -35,8 +40,43 @@ namespace utils {
         if (trimmed.size() > 10) {
             throw std::runtime_error("Error: number too big");
         }
-        return std::stoi(trimmed);
+        
+        // C++98 compliant conversion
+        char* endptr;
+        long val = std::strtol(trimmed.c_str(), &endptr, 10);
+        if (*endptr != '\0') {
+            throw std::runtime_error("Error: parameter not a number");
+        }
+        if (val > 2147483647L) {
+            throw std::runtime_error("Error: number too big");
+        }
+        return static_cast<int>(val);
     }
+}
+
+// ===================== Parsing Logic ===================== //
+
+std::vector<int> parseInput(const std::string& input) {
+    std::vector<int> result;
+    std::istringstream iss(input);
+    std::string token;
+    
+    while (iss >> token) {
+        int num = utils::parseNumber(token);
+        
+        // Ensure no duplicates are allowed
+        for (size_t i = 0; i < result.size(); ++i) {
+            if (result[i] == num) {
+                throw std::runtime_error("Error: duplicate number in input");
+            }
+        }
+        result.push_back(num);
+    }
+    
+    if (result.empty()) {
+        throw std::runtime_error("Error: no numbers provided");
+    }
+    return result;
 }
 
 // ===================== Ford-Johnson Core Logic ===================== //
@@ -78,18 +118,14 @@ struct Pair {
     int small;
     bool is_leftover;
     bool is_used; // Helps safely match sorted 'big' elements back to their 'small' counterparts
+
+    Pair() : big(0), small(0), is_leftover(false), is_used(false) {}
+    Pair(int b, int s, bool left, bool used) 
+        : big(b), small(s), is_leftover(left), is_used(used) {}
 };
 
 /**
  * @brief Main Ford-Johnson (Merge-Insertion) sorting algorithm for std::vector.
- * 
- * Steps:
- * 1. Group adjacent elements into pairs (big, small). Handle odd leftover.
- * 2. Extract 'big' elements and recursively sort them.
- * 3. Reconstruct the pairs in the order of the sorted 'big' elements.
- * 4. Initialize the result with all sorted 'big' elements.
- * 5. Insert 'small' elements using the Jacobsthal sequence to guarantee 
- *    optimal binary search (std::lower_bound) comparison counts.
  */
 void fordJohnson(std::vector<int>& c) {
     if (c.size() <= 1) return;
@@ -100,22 +136,22 @@ void fordJohnson(std::vector<int>& c) {
     
     for (size_t i = 0; i + 1 < c.size(); i += 2) {
         if (c[i] > c[i + 1]) {
-            pairs.push_back({c[i], c[i + 1], false, false});
+            pairs.push_back(Pair(c[i], c[i + 1], false, false));
         } else {
-            pairs.push_back({c[i + 1], c[i], false, false});
+            pairs.push_back(Pair(c[i + 1], c[i], false, false));
         }
     }
     
     // Handle odd-sized input
     if (c.size() % 2 != 0) {
-        pairs.push_back({c.back(), c.back(), true, false});
+        pairs.push_back(Pair(c.back(), c.back(), true, false));
     }
 
     // Step 2: Extract 'big' elements for recursive sorting
     std::vector<int> bigs;
     bigs.reserve(pairs.size());
-    for (const auto& p : pairs) {
-        bigs.push_back(p.big);
+    for (size_t i = 0; i < pairs.size(); ++i) {
+        bigs.push_back(pairs[i].big);
     }
 
     // Recursively sort the 'big' elements
@@ -125,37 +161,33 @@ void fordJohnson(std::vector<int>& c) {
     // The 'is_used' flag ensures we correctly handle duplicate values.
     std::vector<Pair> sorted_pairs;
     sorted_pairs.reserve(pairs.size());
-    for (int b : bigs) {
-        for (auto& p : pairs) {
-            if (p.big == b && !p.is_used) {
-                sorted_pairs.push_back(p);
-                p.is_used = true;
+    for (size_t i = 0; i < bigs.size(); ++i) {
+        int b = bigs[i];
+        for (size_t j = 0; j < pairs.size(); ++j) {
+            if (pairs[j].big == b && !pairs[j].is_used) {
+                sorted_pairs.push_back(pairs[j]);
+                pairs[j].is_used = true;
                 break;
             }
         }
     }
-    pairs = std::move(sorted_pairs);
+    pairs = sorted_pairs;
 
     // Step 4: Initialize result vector with all sorted 'big' elements
     std::vector<int> res;
     res.reserve(c.size());
-    for (const auto& p : pairs) {
-        res.push_back(p.big);
+    for (size_t i = 0; i < pairs.size(); ++i) {
+        res.push_back(pairs[i].big);
     }
-
-    // Helper lambda to safely insert a 'small' element into the result
-    auto insert_small = [&](size_t index) {
-        if (index < pairs.size() && !pairs[index].is_leftover) {
-            auto it = std::lower_bound(res.begin(), res.end(), pairs[index].small);
-            res.insert(it, pairs[index].small);
-        }
-    };
 
     // Step 5: Insert 'small' elements using Jacobsthal order
     
     // 5a. The first small element (index 0) is always smaller than the first big element.
     //     We can safely insert it at the very beginning.
-    insert_small(0);
+    if (!pairs.empty() && !pairs[0].is_leftover) {
+        std::vector<int>::iterator it = std::lower_bound(res.begin(), res.end(), pairs[0].small);
+        res.insert(it, pairs[0].small);
+    }
 
     // 5b. Generate Jacobsthal bounds for the remaining elements
     std::vector<int> J = generateJacobsthal(pairs.size());
@@ -167,12 +199,15 @@ void fordJohnson(std::vector<int>& c) {
         
         // Insert backwards (e.g., 3 then 2, then 5 then 4) to maintain optimal binary search tree depth
         for (int i = end_idx; i >= start_idx; --i) {
-            insert_small(i);
+            if (static_cast<size_t>(i) < pairs.size() && !pairs[i].is_leftover) {
+                std::vector<int>::iterator it = std::lower_bound(res.begin(), res.end(), pairs[i].small);
+                res.insert(it, pairs[i].small);
+            }
         }
     }
 
     // Step 6: Overwrite original container with the fully sorted result
-    c = std::move(res);
+    c = res;
 }
 
 /**
@@ -186,55 +221,61 @@ void fordJohnson(std::deque<int>& c) {
     
     std::vector<int> temp(c.begin(), c.end());
     fordJohnson(temp);
-    c = std::deque<int>(temp.begin(), temp.end());
+    c.assign(temp.begin(), temp.end());
 }
 
 // ===================== Testing / Main ===================== //
 
-void printContainer(const std::vector<int>& c, const std::string& name) {
+template <typename Container>
+void printContainer(const Container& c, const std::string& name) {
     std::cout << name << ": ";
-    for (int num : c) {
-        std::cout << num << " ";
+    for (typename Container::const_iterator it = c.begin(); it != c.end(); ++it) {
+        std::cout << *it << " ";
     }
     std::cout << "\n";
 }
 
-void printContainer(const std::deque<int>& c, const std::string& name) {
-    std::cout << name << ": ";
-    for (int num : c) {
-        std::cout << num << " ";
-    }
-    std::cout << "\n";
-}
-
-int main() {
+int main(int argc, char** argv) {
     try {
-        // Test 1: Standard even-sized vector
-        std::vector<int> vec1 = {5, 2, 9, 1, 7, 4};
-        std::cout << "Before: "; printContainer(vec1, "Vec1");
-        fordJohnson(vec1);
-        std::cout << "After : "; printContainer(vec1, "Vec1");
+        if (argc != 2) {
+            std::cerr << "Usage: " << argv[0] << " \"num1 num2 num3 ...\"" << std::endl;
+            return 1;
+        }
+
+        std::string input = argv[1];
+        std::vector<int> original_vec = parseInput(input);
+        
+        printContainer(original_vec, "Before");
+        
+        // --- Vector Sort ---
+        std::vector<int> vec = original_vec;
+        clock_t start_vec = clock();
+        fordJohnson(vec);
+        clock_t end_vec = clock();
+        
+        printContainer(vec, "After (vector)");
+        
+        double elapsed_vec = static_cast<double>(end_vec - start_vec) * 1000000.0 / CLOCKS_PER_SEC;
+        std::cout << std::fixed << std::setprecision(5);
+        std::cout << "Time to process a range of " << vec.size() 
+                  << " elements with std::vector : " << elapsed_vec << " us\n";
+
         std::cout << "-----------------------------------\n";
 
-        // Test 2: Odd-sized vector with duplicates
-        std::vector<int> vec2 = {42, 10, 42, 5, 8};
-        std::cout << "Before: "; printContainer(vec2, "Vec2");
-        fordJohnson(vec2);
-        std::cout << "After : "; printContainer(vec2, "Vec2");
-        std::cout << "-----------------------------------\n";
-
-        // Test 3: std::deque support
-        std::deque<int> deq1 = {99, 1, 50, 25, 75, 10};
-        std::cout << "Before: "; printContainer(deq1, "Deq1");
-        fordJohnson(deq1);
-        std::cout << "After : "; printContainer(deq1, "Deq1");
-        std::cout << "-----------------------------------\n";
-
-        // Test 4: Utility function check
-        std::cout << "Parsed number: " << utils::parseNumber("  12345  ") << "\n";
+        // --- Deque Sort ---
+        std::deque<int> deq(original_vec.begin(), original_vec.end());
+        clock_t start_deq = clock();
+        fordJohnson(deq);
+        clock_t end_deq = clock();
+        
+        printContainer(deq, "After (deque) ");
+        
+        double elapsed_deq = static_cast<double>(end_deq - start_deq) * 1000000.0 / CLOCKS_PER_SEC;
+        std::cout << "Time to process a range of " << deq.size() 
+                  << " elements with std::deque : " << elapsed_deq << " us\n";
 
     } catch (const std::exception& e) {
-        std::cerr << e.what() << '\n';
+        std::cerr << e.what() << std::endl;
         return 1;
     }
 
