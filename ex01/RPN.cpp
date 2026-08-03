@@ -175,7 +175,7 @@ static bool apply_div(std::stack<int>& st) {
 }
 
 // Main orchestrator function
-void _reverse_polish_notation(const std::string& input) {
+void    _reverse_polish_notation(const std::string& input) {
     std::stack<int> st;
 
     for (size_t i = 0; i < input.size(); i++)

@@ -1,4 +1,4 @@
-CXX = c++
+CXX = g++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98
 SRCS = PmergeMe.cpp main.cpp
 OBJS = PmergeMe.o main.o

@@ -1,6 +1,6 @@
 #include "PmergeMe.hpp"
 
-// ===================== Utiles Functions: ===================== //
+// Helper utils
 
 std::string trim(const std::string& str)
 {
@@ -14,7 +14,7 @@ std::string trim(const std::string& str)
     return str.substr(start, end - start + 1);
 }
 
-bool isNumber(const std::string str)
+bool    isNumber(const std::string str)
 {
     if (str.empty())
         return false;
@@ -27,7 +27,7 @@ bool isNumber(const std::string str)
     return true;
 }
 
-void checkNumber(const std::string& arg)
+void    checkNumber(const std::string& arg)
 {
     std::string trimed = trim(arg);
     if (trimed.empty())
@@ -42,14 +42,13 @@ void checkNumber(const std::string& arg)
 
 /*
     The Jacobsthal sequence is defined as:
-        J(0) = 0, J(1) = 1, J(n) = J(n − 1) + 2 ⋅ J(n − 2)
+        J(0) = 0, J(1) = 1, J(n) = J(n - 1) + 2 * J(n - 2)
 */
 
-/// @brief Generates the Jacobsthal number sequence up to (but not necessarily including) a given limit.
-///        This sequence is used to determine the optimal insertion order in the Ford–Johnson algorithm.
-///        Jacobsthal recurrence: J(n) = J(n-1) + 2 * J(n-2)
-/// @param n Upper limit for the sequence (not necessarily included).
-/// @return A vector containing the Jacobsthal sequence up to `n`.
+// Generates the Jacobsthal number sequence up to (but not necessarily including) a given limit.
+// This sequence is used to determine the optimal insertion order in the Ford Johnson algorithm.
+// n is the Upper limit for the sequence (not necessarily included).
+// returns a vector containing the Jacobsthal sequence up to `n`.
 std::vector<int> JacobsthalGenerator(int n)
 {
     std::vector<int> J;
@@ -67,19 +66,21 @@ std::vector<int> JacobsthalGenerator(int n)
     return J;
 }
 
-/// @brief Main Ford–Johnson (Merge-Insertion) sorting algorithm.
-///        It sorts the input vector `c` in-place using a comparison-efficient method
-///        based on pairing, recursion, and Jacobsthal-based insertion scheduling.
-/// 
-///        This is a recursive implementation with O(n log n) comparisons (better than standard merge sort).
-/// 
-///        Steps:
-///        1. Split into pairs and separate max (bigs) and min (smalls).
-///        2. Recursively sort the max values.
-///        3. Use the Jacobsthal sequence to insert smalls into the sorted list with minimal comparisons.
-/// 
-/// @param c A vector of integers to be sorted (modified in-place).
-void fordJohnson(std::vector<int>& c)
+// Main Ford-Johnson (Merge-Insertion) sorting algorithm.
+/*
+
+    It sorts the input vector `c` in-place using a comparison-efficient method
+        based on pairing, recursion, and Jacobsthal-based insertion scheduling. 
+    This is a recursive implementation with O(n log n) comparisons (better than standard merge sort).
+ 
+        Steps:
+        1. Split into pairs and separate max (bigs) and min (smalls).
+        2. Recursively sort the max values.
+        3. Use the Jacobsthal sequence to insert smalls into the sorted list with minimal comparisons.
+
+*/
+
+void    fordJohnson(std::vector<int>& c)
 {
     // Base case: already sorted
     if (c.size() <= 1)
@@ -108,7 +109,6 @@ void fordJohnson(std::vector<int>& c)
 
     // Step 4: Recursively sort b
     fordJohnson(b);
-    // std::sort(b.begin(), b.end());
 
     // Step 5: Early return if there are no small elements to insert
     int n = s.size();
@@ -145,25 +145,26 @@ void fordJohnson(std::vector<int>& c)
 }
 
 /*
+
     std::lower_bound(begin, end, value);
     Returns an iterator pointing to the first element in [begin, end] which is not less than value.
-    POV: “mn lekher ghadi yjib lik position ta3 (iterator) ta3 lik kber (or equal) value :D”
-    IN ENGLISH: “Give me the earliest position where this value can go without breaking the sort order.”
+    POV: "mn lekher ghadi yjib lik lposition (iterator) ta3 li kber (or equal) value :D"
+    basically "Give me the earliest position where this value can go without breaking the sort order."
 
     Example:
-    ```c++
-    std::vector<int> v = {1, 3, 5, 7};
 
-    auto it = std::lower_bound(v.begin(), v.end(), 4);
+        std::vector<int> v = {1, 3, 5, 7};
 
-    // *it == 5
-    // insert at it → v becomes {1, 3, 4, 5, 7}
-    ```
+        it = std::lower_bound(v.begin(), v.end(), 4);
+
+        // *it == 5
+        // insert at it -> v becomes {1, 3, 4, 5, 7}
+
 */
 
 // ===================== ford Johnson (deq): ===================== //
 
-void fordJohnson(std::deque<int>& c)
+void    fordJohnson(std::deque<int>& c)
 {
     if (c.size() <= 1)
         return;

@@ -4,4 +4,4 @@
 #include <stack>
 #include <string>
 
-void    _reverse_polish_notation(std::string input);
+void    _reverse_polish_notation(const std::string& input);
