@@ -1,6 +1,6 @@
-#include "fj.hpp"
+#include "PmergeMe.hpp"
 
-int main(int ac, char* av[]) {
+int main(int ac, char** av) {
     if (ac < 2)
     {
         std::cerr   << "Usage:\n"
@@ -15,36 +15,36 @@ int main(int ac, char* av[]) {
     try
     {
         std::vector<int>    vec;
-        std::deque<int>     dec;
+        std::deque<int>     deq;
 
         parseInput(ac, av, vec);
-        parseInput(ac, av, dec);
+        parseInput(ac, av, deq);
 
         std::cout << "Before: ";
         printContainer(vec);
-        // printContainer(dec);
+        // printContainer(deq);
 
         clock_t vecStart = clock();
         fordJohnson(vec);
         clock_t vecEnd = clock();
 
-        clock_t decStart = clock();
-        fordJohnson(dec);
-        clock_t decEnd = clock();
+        clock_t deqStart = clock();
+        fordJohnson(deq);
+        clock_t deqEnd = clock();
 
         std::cout << "After:  ";
         printContainer(vec);
-        // printContainer(dec);
+        // printContainer(deq);
 
         double duration = double(vecEnd - vecStart) / CLOCKS_PER_SEC;
         std::cout   << "Time to process a range of " << vec.size()
-                    << "elements with std::vector : " << duration * 1e6
-                    << " µs\n";
+                    << " elements with std::vector : " << duration * 1e6
+                    << " us\n";
 
-        duration = double(decEnd - decStart) / CLOCKS_PER_SEC;
-        std::cout   << "Time to process a range of " << dec.size()
-                    << "elements with std::vector : " << duration * 1e6
-                    << " µs";
+        duration = double(deqEnd - deqStart) / CLOCKS_PER_SEC;
+        std::cout   << "Time to process a range of " << deq.size()
+                    << " elements with std::deque : " << duration * 1e6
+                    << " us";
     }
     catch(const std::exception& e)
     {
