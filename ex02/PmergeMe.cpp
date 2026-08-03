@@ -107,13 +107,13 @@ void    fordJohnson(std::vector<int>& c)
     if (c.size() % 2)
         b.push_back(c.back());
 
+    std::vector<int> origB = b;          // remember pre-recursion values
     // Step 4: Recursively sort b
     fordJohnson(b);
 
     // Step 5: Early return if there are no small elements to insert
     int n = s.size();
-    if (n == 0)
-        return;
+    if (n == 0) { c = b; return; }
 
     // Step 6: Generate Jacobsthal sequence to determine insertion order
     std::vector<int> jac = JacobsthalGenerator(n + 2); // extra buffer to cover bounds
@@ -125,7 +125,10 @@ void    fordJohnson(std::vector<int>& c)
         int idx = jac[i] - 1; // Jacobsthal indices are 1-based
         if (idx >= 0 && idx < n && !inserted[idx])
         {
-            std::vector<int>::iterator it = std::lower_bound(b.begin(), b.end(), s[idx]); // binary search
+            std::vector<int>::iterator upper =
+                std::lower_bound(b.begin(), b.end(), origB[idx]);
+            std::vector<int>::iterator it =
+                std::lower_bound(b.begin(), upper, s[idx]); // binary search
             b.insert(it, s[idx]); // insert in sorted position
             inserted[idx] = true;
         }
@@ -134,8 +137,12 @@ void    fordJohnson(std::vector<int>& c)
     // Step 8: Insert remaining elements not covered by Jacobsthal order
     for (int i = 0; i < n; ++i)
     {
-        if (!inserted[i]) {
-            std::vector<int>::iterator it = std::lower_bound(b.begin(), b.end(), s[i]);
+        if (!inserted[i])
+        {
+            std::vector<int>::iterator upper =
+                std::lower_bound(b.begin(), b.end(), origB[i]);
+            std::vector<int>::iterator it =
+                std::lower_bound(b.begin(), upper, s[i]);
             b.insert(it, s[i]);
         }
     }
@@ -164,12 +171,12 @@ void    fordJohnson(std::vector<int>& c)
 
 // ===================== ford Johnson (deq): ===================== //
 
-void    fordJohnson(std::deque<int>& c)
+void fordJohnson(std::deque<int>& c)
 {
     if (c.size() <= 1)
         return;
 
-    std::deque<std::pair<int, int> > pairs;
+    std::vector<std::pair<int, int> > pairs;
     std::deque<int> b;
     std::deque<int> s;
 
@@ -187,21 +194,24 @@ void    fordJohnson(std::deque<int>& c)
     if (c.size() % 2)
         b.push_back(c.back());
 
+    std::deque<int> origB = b;   // remember pre-recursion values
     fordJohnson(b);
 
     int n = s.size();
-    if (n == 0)
-        return;
+    if (n == 0) { c = b; return; }
 
     std::vector<int> jac = JacobsthalGenerator(n + 2);
-    std::deque<bool> inserted(n, false);
+    std::vector<bool> inserted(n, false);
 
     for (size_t i = 1; i < jac.size(); ++i)
     {
         int idx = jac[i] - 1;
         if (idx >= 0 && idx < n && !inserted[idx])
         {
-            std::deque<int>::iterator it = std::lower_bound(b.begin(), b.end(), s[idx]);
+            std::deque<int>::iterator upper =
+                std::lower_bound(b.begin(), b.end(), origB[idx]);
+            std::deque<int>::iterator it =
+                std::lower_bound(b.begin(), upper, s[idx]);
             b.insert(it, s[idx]);
             inserted[idx] = true;
         }
@@ -211,7 +221,10 @@ void    fordJohnson(std::deque<int>& c)
     {
         if (!inserted[i])
         {
-            std::deque<int>::iterator it = std::lower_bound(b.begin(), b.end(), s[i]);
+            std::deque<int>::iterator upper =
+                std::lower_bound(b.begin(), b.end(), origB[i]);
+            std::deque<int>::iterator it =
+                std::lower_bound(b.begin(), upper, s[i]);
             b.insert(it, s[i]);
         }
     }
