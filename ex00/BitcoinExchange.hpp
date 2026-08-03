@@ -1,6 +1,4 @@
-#ifndef BITCOIN_EXCHANGE_HPP
-#define BITCOIN_EXCHANGE_HPP
-
+#pragma once
 
 #include <iostream>
 #include <fstream>
@@ -17,5 +15,3 @@ class BitcoinExchange
         ~BitcoinExchange();
 
 };
-
-#endif
