@@ -6,12 +6,12 @@
 #include <vector>
 #include <deque>
 
-void fordJohnson(std::vector<int>& c);
-void fordJohnson(std::deque<int>& c);
-void checkNumber(const std::string& str);
+void    fordJohnson(std::vector<int>& c);
+void    fordJohnson(std::deque<int>& c);
+void    checkNumber(const std::string& str);
 
 template <typename Container>
-void printContainer(const Container& container)
+void    printContainer(const Container& container)
 {
     for (typename Container::const_iterator it = container.begin(); it != container.end(); ++it)
         std::cout << *it << " ";
@@ -19,7 +19,7 @@ void printContainer(const Container& container)
 }
 
 template <typename Container>
-void parseInput(int ac, char** av, Container& container)
+void    parseInput(int ac, char** av, Container& container)
 {
     for (int i = 1; i < ac; ++i)
     {

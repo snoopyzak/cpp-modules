@@ -7,7 +7,8 @@
 #include <cstdlib>
 #include <cmath>
 
-struct Date {
+struct Date
+{
     int year;
     int month;
     int day;
@@ -15,7 +16,8 @@ struct Date {
     Date() : year(0), month(0), day(0) {}
     Date(int y, int m, int d) : year(y), month(m), day(d) {}
 
-    bool operator< (const Date& other) const {
+    bool operator< (const Date& other) const
+    {
         if (year != other.year)
             return year < other.year;
         if (month != other.month)
@@ -23,7 +25,8 @@ struct Date {
         return day < other.day;
     }
 
-    bool operator== (const Date& other) const {
+    bool operator== (const Date& other) const
+    {
         return year == other.year
             && month == other.month
             && day == other.day;
@@ -36,11 +39,13 @@ struct Date {
         - Not divisible by 100, unless
         - It is also divisible by 400
 */
-bool isLeapYear(int year) {
+bool isLeapYear(int year)
+{
     return (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
 }
 
-bool parseDate(const std::string& dateStr, Date& date) {
+bool parseDate(const std::string& dateStr, Date& date)
+{
     if (dateStr.size() != 10 || dateStr.at(4) != '-' || dateStr.at(7) != '-')
         return false;
 
@@ -60,7 +65,8 @@ bool parseDate(const std::string& dateStr, Date& date) {
     // if ((isLeapYear(year) && month == 2 && day > 29) || (!isLeapYear(year) && month == 2 && day > 28))
     //     return false;
 
-    if (month == 2) {
+    if (month == 2)
+    {
         bool leap = isLeapYear(year);
         if ((leap && day > 29))
             return false;
@@ -74,14 +80,16 @@ bool parseDate(const std::string& dateStr, Date& date) {
     return true;
 }
 
-void loadBitcoinPrices(std::map<Date, float>& prices) {
+void loadBitcoinPrices(std::map<Date, float>& prices)
+{
     std::ifstream file("data.csv");
     if (!file.is_open()) {
         throw std::runtime_error("Error: can not open data.csv");
     }
 
     std::string line;
-    while(std::getline(file, line)) {
+    while(std::getline(file, line))
+    {
         size_t commaPos = line.find(',');
         if (commaPos == std::string::npos)
             continue;
@@ -104,33 +112,56 @@ void loadBitcoinPrices(std::map<Date, float>& prices) {
     file.close();
 }
 
-Date findClosestDate(const std::map<Date, float>& prices, const Date& target) {
+// Date findClosestDate(const std::map<Date, float>& prices, const Date& target)
+// {
+//     std::map<Date, float>::const_iterator it = prices.lower_bound(target);
+
+//     /*
+//         lower_bound(key)
+//         Finds the first element with a key not less than key.
+        
+//         Behavior:
+//             - Returns an iterator to the first element with key >= search_key.
+//             - If no such element exists, returns map.end().
+//     */
+
+//     if (it == prices.begin())
+//         return it->first;
+//     if (it == prices.end())
+//         return (--it)->first;
+    
+//     std::map<Date, float>::const_iterator prev = it;
+//     --prev;
+    
+//     if (target < it->first)
+//         return prev->first;
+//     return it->first;
+// }
+
+bool findClosestDate(const std::map<Date, float>& prices, const Date& target, Date& result)
+{
     std::map<Date, float>::const_iterator it = prices.lower_bound(target);
 
-    /*
-        lower_bound(key)
-        Finds the first element with a key not less than key.
-        
-        Behavior:
-            - Returns an iterator to the first element with key >= search_key.
-            - If no such element exists, returns map.end().
-    */
-
+    // target is before every date in the CSV -> no valid earlier rate exists
     if (it == prices.begin())
-        return it->first;
+        return false;
+
+    // target is after every date in the CSV -> use the last known rate
     if (it == prices.end())
-        return (--it)->first;
-    
+    {
+        result = (--it)->first;
+        return true;
+    }
+
     std::map<Date, float>::const_iterator prev = it;
     --prev;
-    
-    if (target < it->first) {
-        return prev->first;
-    }
-    return it->first;
+
+    result = (target < it->first) ? prev->first : it->first;
+    return true;
 }
 
-void trim(std::string& str) {
+void trim(std::string& str)
+{
     size_t start = str.find_first_not_of(" \t");
     if (start != std::string::npos)
         str.erase(0, start);
@@ -140,14 +171,15 @@ void trim(std::string& str) {
         str.erase(end + 1);
 }
 
-void processInputFile(const std::map<Date, float>& prices, const std::string& filename) {
+void processInputFile(const std::map<Date, float>& prices, const std::string& filename)
+{
     std::ifstream file(filename.c_str());
-    if (!file.is_open()) {
+    if (!file.is_open())
         throw std::runtime_error("Error: can not open data.csv");
-    }
 
     std::string line;
-    while(std::getline(file, line)) {
+    while(std::getline(file, line))
+    {
         size_t pipePos = line.find('|');
         if (pipePos == std::string::npos)
         {
@@ -162,28 +194,49 @@ void processInputFile(const std::map<Date, float>& prices, const std::string& fi
         trim(valueStr);
 
         Date date;
-        if (!parseDate(dateStr, date)) {
+        if (!parseDate(dateStr, date))
+        {
             std::cerr << "Error: bad input => " << line << std::endl;
             continue;
         }
 
         char *end;
         float value = strtof(valueStr.c_str(), &end);
-        if (*end != '\0' || value <= 0) {
+        if (*end != '\0' || value < 0)
+        {
             std::cerr << "Error: not a positive number." << std::endl;
             continue;
         }
-        if (value > 1000) {
-            std::cerr << "Error: too large a number." << std::endl;
+        if (value > 1000)
+        {
+            std::cerr << "Error: number is too large." << std::endl;
             continue;
         }
 
+        // std::map<Date, float>::const_iterator it = prices.find(date);
+        // if (it == prices.end())
+        // {
+        //     Date closestDate = findClosestDate(prices, date);
+        //     it = prices.find(closestDate);
+        //     if (it == prices.end())
+        //     {
+        //         std::cerr << "Error: no date available for this date " << dateStr << std::endl;
+        //         continue;
+        //     }
+        // }
         std::map<Date, float>::const_iterator it = prices.find(date);
-        if (it == prices.end()) {
-            Date closestDate = findClosestDate(prices, date);
+        if (it == prices.end())
+        {
+            Date closestDate;
+            if (!findClosestDate(prices, date, closestDate))
+            {
+                std::cerr << "Error: date " << dateStr << " is before the earliest available data." << std::endl;
+                continue;
+            }
             it = prices.find(closestDate);
-            if (it == prices.end()) {
-                std::cerr << "Error: no date available for date " << dateStr << std::endl;
+            if (it == prices.end())
+            {
+                std::cerr << "Error: no date available for this date " << dateStr << std::endl;
                 continue;
             }
         }
@@ -193,18 +246,22 @@ void processInputFile(const std::map<Date, float>& prices, const std::string& fi
     }
 }
 
-int main(int ac, char* av[]) {
-    if (ac != 2) {
+int main(int ac, char** av)
+{
+    if (ac != 2)
+    {
         std::cerr << "Usage: " << av[0] << " <input_file>" << std::endl;
         return 1;
     }
 
     std::map<Date, float> prices;
-    try {
+    try
+    {
         loadBitcoinPrices(prices);
         processInputFile(prices, av[1]);
     }
-    catch(const std::exception& e) {
+    catch(const std::exception& e)
+    {
         std::cerr << e.what() << std::endl;
         return 1;
     }
