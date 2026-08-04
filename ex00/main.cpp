@@ -193,6 +193,9 @@ void processInputFile(const std::map<Date, float>& prices, const std::string& fi
         std::string valueStr = line.substr(pipePos + 1);
         trim(valueStr);
 
+        if (dateStr == "date" && valueStr == "value") // skip the header line
+            continue;
+
         Date date;
         if (!parseDate(dateStr, date))
         {
@@ -209,7 +212,7 @@ void processInputFile(const std::map<Date, float>& prices, const std::string& fi
         }
         if (value > 1000)
         {
-            std::cerr << "Error: number is too large." << std::endl;
+            std::cerr << "Error: too large a number." << std::endl;
             continue;
         }
 
@@ -242,7 +245,8 @@ void processInputFile(const std::map<Date, float>& prices, const std::string& fi
         }
 
         float result = value * it->second;
-        std::cout << dateStr << " => " << value << " = " << std::fixed << std::setprecision(2) << result << std::endl;
+        // std::cout << dateStr << " => " << value << " = " << std::fixed << std::setprecision(2) << result << std::endl;
+        std::cout << dateStr << " => " << value << " = " << result << std::endl;
     }
 }
 
@@ -250,7 +254,7 @@ int main(int ac, char** av)
 {
     if (ac != 2)
     {
-        std::cerr << "Usage: " << av[0] << " <input_file>" << std::endl;
+        std::cerr << "Error: could not open file." << std::endl;
         return 1;
     }
 

@@ -45,26 +45,14 @@ void    checkNumber(const std::string& arg)
         J(0) = 0, J(1) = 1, J(n) = J(n - 1) + 2 * J(n - 2)
 */
 
-// Generates the Jacobsthal number sequence up to (but not necessarily including) a given limit.
-// This sequence is used to determine the optimal insertion order in the Ford Johnson algorithm.
-// n is the Upper limit for the sequence (not necessarily included).
-// returns a vector containing the Jacobsthal sequence up to `n`.
-std::vector<int> JacobsthalGenerator(int n)
-{
-    std::vector<int> J;
-    if (n >= 0) J.push_back(0); // J(0) = 0
-    if (n == 1) return J;       // return [0] for n == 1
-    J.push_back(1);             // J(1) = 1
+static const size_t Jacobsthal[] = {
+    1, 3, 5, 11, 21, 43, 85, 171, 341, 683, 1365, 2731, 5461, 10923,
+    21845, 43691, 87381, 174763, 349525, 699051, 1398101, 2796203,
+    5592405, 11184811, 22369621, 44739243, 89478485, 178956971,
+    357913941, 715827883, 1431655765
+};
 
-    // Jacobsthal equation: J(n) = J(n-1) + 2 * J(n-2)
-    while (J.back() < n)
-    {
-        int next = J.back() + 2 * J[J.size() - 2];
-        J.push_back(next);
-    }
-
-    return J;
-}
+static const size_t JacobsthalCount = 31;
 
 // Main Ford-Johnson (Merge-Insertion) sorting algorithm.
 /*
@@ -107,7 +95,7 @@ void    fordJohnson(std::vector<int>& c)
     if (c.size() % 2)
         b.push_back(c.back());
 
-    std::vector<int> origB = b;          // remember pre-recursion values
+    std::vector<int> origB = b; // remember pre-recursion values
     // Step 4: Recursively sort b
     fordJohnson(b);
 
@@ -116,14 +104,15 @@ void    fordJohnson(std::vector<int>& c)
     if (n == 0) { c = b; return; }
 
     // Step 6: Generate Jacobsthal sequence to determine insertion order
-    std::vector<int> jac = JacobsthalGenerator(n + 2); // extra buffer to cover bounds
     std::vector<bool> inserted(n, false); // mark inserted elements
 
     // Step 7: Insert elements from s into sorted b using Jacobsthal order
-    for (size_t i = 1; i < jac.size(); ++i)
+    for (size_t i = 1; i < JacobsthalCount; ++i)
     {
-        int idx = jac[i] - 1; // Jacobsthal indices are 1-based
-        if (idx >= 0 && idx < n && !inserted[idx])
+        int idx = static_cast<int>(Jacobsthal[i]) - 1; // Jacobsthal indices are 1-based
+        if (idx >= n)
+            break; // sequence only grows from here, nothing left to do
+        if (!inserted[idx])
         {
             std::vector<int>::iterator upper =
                 std::lower_bound(b.begin(), b.end(), origB[idx]);
@@ -171,7 +160,7 @@ void    fordJohnson(std::vector<int>& c)
 
 // ===================== ford Johnson (deq): ===================== //
 
-void fordJohnson(std::deque<int>& c)
+void    fordJohnson(std::deque<int>& c)
 {
     if (c.size() <= 1)
         return;
@@ -194,19 +183,20 @@ void fordJohnson(std::deque<int>& c)
     if (c.size() % 2)
         b.push_back(c.back());
 
-    std::deque<int> origB = b;   // remember pre-recursion values
+    std::deque<int> origB = b;
     fordJohnson(b);
 
     int n = s.size();
     if (n == 0) { c = b; return; }
 
-    std::vector<int> jac = JacobsthalGenerator(n + 2);
     std::vector<bool> inserted(n, false);
 
-    for (size_t i = 1; i < jac.size(); ++i)
+    for (size_t i = 0; i < JacobsthalCount; ++i)
     {
-        int idx = jac[i] - 1;
-        if (idx >= 0 && idx < n && !inserted[idx])
+        int idx = static_cast<int>(Jacobsthal[i]) - 1;
+        if (idx >= n)
+            break;
+        if (!inserted[idx])
         {
             std::deque<int>::iterator upper =
                 std::lower_bound(b.begin(), b.end(), origB[idx]);

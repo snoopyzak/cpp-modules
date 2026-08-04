@@ -1,0 +1,251 @@
+#include "PmergeMe.hpp"
+
+// Helper utils
+
+std::string trim(const std::string& str)
+{
+    const std::string whitespace = " \t\n\r\f\v";
+    size_t start = str.find_first_not_of(whitespace);
+
+    if (start == std::string::npos)
+        return "";
+
+    size_t end = str.find_last_not_of(whitespace);
+    return str.substr(start, end - start + 1);
+}
+
+bool    isNumber(const std::string str)
+{
+    if (str.empty())
+        return false;
+
+    for (std::string::const_iterator it = str.begin(); it != str.end(); ++it)
+    {
+        if (!std::isdigit(static_cast<unsigned char>(*it)))
+            return false;
+    }
+    return true;
+}
+
+void    checkNumber(const std::string& arg)
+{
+    std::string trimed = trim(arg);
+    if (trimed.empty())
+        throw std::runtime_error("Error: empty parameter");
+    else if (!isNumber(trimed))
+        throw std::runtime_error("Error: parameter not a number");
+    else if (trimed.size() > 10)
+        throw std::runtime_error("Error: number too big");
+}
+
+// ===================== ford Johnson (vec): ===================== //
+
+/*
+    The Jacobsthal sequence is defined as:
+        J(0) = 0, J(1) = 1, J(n) = J(n - 1) + 2 * J(n - 2)
+*/
+
+/*
+    Jacobsthal numbers J(2), J(3), J(4), ... used to schedule the order in
+    which the "small" elements get inserted.
+
+    J(0) = 0 and J(1) = 1 are not stored here - they're implied, since the
+    first small element (pairs[0].small) is always inserted immediately,
+    before this table is even consulted.
+*/
+static const size_t Jacobsthal[] = {
+    1, 3, 5, 11, 21, 43, 85, 171, 341, 683, 1365, 2731, 5461, 10923,
+    21845, 43691, 87381, 174763, 349525, 699051, 1398101, 2796203,
+    5592405, 11184811, 22369621, 44739243, 89478485, 178956971,
+    357913941, 715827883, 1431655765
+};
+static const size_t JacobsthalCount = 31;
+
+struct Pair {
+    int  big;
+    int  small;
+    bool is_leftover; // true for the unmatched element when the size is odd
+    bool is_used;      // scratch flag used while re-matching pairs to bigs
+
+    Pair() : big(0), small(0), is_leftover(false), is_used(false) {}
+    Pair(int b, int s, bool left, bool used)
+        : big(b), small(s), is_leftover(left), is_used(used) {}
+};
+
+/*
+    std::lower_bound(begin, end, value)
+    Returns an iterator to the first element in [begin, end) that is not
+    less than `value` — i.e. the earliest position where `value` can be
+    inserted without breaking the sort order.
+
+    Example:
+        std::vector<int> v = {1, 3, 5, 7};
+        it = std::lower_bound(v.begin(), v.end(), 4);
+        // *it == 5, so inserting at it -> {1, 3, 4, 5, 7}
+*/
+
+// Binary-searches for pair.small's spot in `res` and inserts it there.
+// Leftover elements (unpaired, odd-sized input) have nothing to insert.
+template <typename Container>
+static void insertSmall(Container& res, const Pair& pair)
+{
+    if (pair.is_leftover)
+        return;
+    typename Container::iterator it =
+        std::lower_bound(res.begin(), res.end(), pair.small);
+    res.insert(it, pair.small);
+}
+
+/*
+    Inserts pairs[1..] into `res` in Jacobsthal order.
+
+    Why: each "small" only needs to be searched among the bigs/smalls
+    already inserted before it, so inserting in the order
+    3, 2, then 5, 4, then 11, 10, 9, 8, 7, 6 ... (i.e. jump to the next
+    Jacobsthal number, then walk backwards to the previous one) keeps each
+    std::lower_bound search as short as possible.
+*/
+template <typename Container>
+static void insertRemainingSmalls(Container& res, std::vector<Pair>& pairs)
+{
+    size_t lastInserted = 0; // highest pairs[] index inserted so far (0 = only pairs[0] done)
+
+    for (size_t k = 0; k < JacobsthalCount; ++k)
+    {
+        size_t rangeStart = lastInserted + 1;
+        if (rangeStart >= pairs.size())
+            break; // nothing left to insert
+
+        size_t rangeEnd = Jacobsthal[k];
+        if (rangeEnd >= pairs.size())
+            rangeEnd = pairs.size() - 1;
+
+        // Walk this block from its highest index down to its lowest.
+        for (size_t i = rangeEnd; ; --i)
+        {
+            insertSmall(res, pairs[i]);
+            if (i == rangeStart)
+                break;
+        }
+        lastInserted = rangeEnd;
+    }
+}
+
+// After recursively sorting `bigs`, rebuild `pairs` in that same order so
+// each big stays matched with the small it was originally paired with.
+static std::vector<Pair> matchPairsToSortedBigs(std::vector<Pair>& pairs,
+                                                  const std::vector<int>& sortedBigs)
+{
+    std::vector<Pair> matched;
+    matched.reserve(pairs.size());
+
+    for (size_t i = 0; i < sortedBigs.size(); ++i)
+    {
+        for (size_t j = 0; j < pairs.size(); ++j)
+        {
+            if (!pairs[j].is_used && pairs[j].big == sortedBigs[i])
+            {
+                matched.push_back(pairs[j]);
+                pairs[j].is_used = true;
+                break;
+            }
+        }
+    }
+    return matched;
+}
+
+// Splits `c` into (big, small) pairs, two elements at a time.
+// If `c` has an odd size, the last element is stored as a leftover pair.
+template <typename Container>
+static std::vector<Pair> splitIntoPairs(const Container& c)
+{
+    std::vector<Pair> pairs;
+    pairs.reserve((c.size() + 1) / 2);
+
+    for (size_t i = 0; i + 1 < c.size(); i += 2)
+    {
+        if (c[i] > c[i + 1])
+            pairs.push_back(Pair(c[i], c[i + 1], false, false));
+        else
+            pairs.push_back(Pair(c[i + 1], c[i], false, false));
+    }
+
+    if (c.size() % 2 != 0)
+        pairs.push_back(Pair(c.back(), c.back(), true, false));
+
+    return pairs;
+}
+
+/*
+    Main Ford-Johnson (Merge-Insertion) sorting algorithm.
+
+    Sorts `c` in-place using a comparison-efficient method based on
+    pairing, recursion, and Jacobsthal-based insertion scheduling.
+    This recursive implementation uses fewer comparisons than a standard
+    merge sort.
+
+    Steps:
+      1. Split into pairs, separating each pair into (big, small).
+      2. Recursively sort the bigs.
+      3. Rebuild `pairs` to match the now-sorted bigs.
+      4. Insert every small back in, in Jacobsthal order, via binary search.
+*/
+void fordJohnson(std::vector<int>& c)
+{
+    if (c.size() <= 1)
+        return;
+
+    std::vector<Pair> pairs = splitIntoPairs(c);
+
+    std::vector<int> bigs;
+    bigs.reserve(pairs.size());
+    for (size_t i = 0; i < pairs.size(); ++i)
+        bigs.push_back(pairs[i].big);
+
+    fordJohnson(bigs);
+
+    pairs = matchPairsToSortedBigs(pairs, bigs);
+
+    // The sorted bigs form the backbone of the result.
+    std::vector<int> res;
+    res.reserve(c.size());
+    for (size_t i = 0; i < pairs.size(); ++i)
+        res.push_back(pairs[i].big);
+
+    // pairs[0].small is always inserted first; the rest follow Jacobsthal order.
+    if (!pairs.empty())
+        insertSmall(res, pairs[0]);
+    insertRemainingSmalls(res, pairs);
+
+    c = res;
+}
+
+void fordJohnson(std::deque<int>& c)
+{
+    if (c.size() <= 1)
+        return;
+
+    std::vector<Pair> pairs = splitIntoPairs(c);
+
+    std::deque<int> bigs;
+    for (size_t i = 0; i < pairs.size(); ++i)
+        bigs.push_back(pairs[i].big);
+
+    fordJohnson(bigs);
+
+    // matchPairsToSortedBigs() takes a std::vector<int>, so convert once.
+    std::vector<int> sortedBigs(bigs.begin(), bigs.end());
+    pairs = matchPairsToSortedBigs(pairs, sortedBigs);
+
+    // The sorted bigs form the backbone of the result.
+    std::deque<int> res;
+    for (size_t i = 0; i < pairs.size(); ++i)
+        res.push_back(pairs[i].big);
+
+    // pairs[0].small is always inserted first; the rest follow Jacobsthal order.
+    if (!pairs.empty())
+        insertSmall(res, pairs[0]);
+    insertRemainingSmalls(res, pairs);
+
+    c = res;
+}
