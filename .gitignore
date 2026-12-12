@@ -1,0 +1,11 @@
+# build artifacts
+*.o
+*.d
+a.out
+*.dSYM/
+*_shrubbery
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
